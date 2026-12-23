@@ -1,7 +1,7 @@
 """USLM 1 or 2 to the XHTML form.
 
 `convert(element, doc)` takes a law, resolution or Code title, or one level of
-one, and returns an `<article>`. `document(article, title)` wraps it in a page.
+one, and returns a `<uslm-doc>`. `document(article, title)` wraps it in a page.
 """
 
 from __future__ import annotations
@@ -10,10 +10,9 @@ import re
 
 from lxml import etree
 
-from .ids import BIG, SMALL, Paths, clean, designator, segment, slug
-
-XH = "http://www.w3.org/1999/xhtml"
-H = f"{{{XH}}}"
+from .contents import entries, nest
+from .ids import BIG, PREFIX, SMALL, Paths, clean, designator, segment, slug
+from .names import H, U, html, is_note_mark, law, uslm
 
 KIND = {k: k for k in (*BIG, "section", *SMALL, "level")} | {
     "appropriations": "appropriation", "courtRule": "rule", "reorganizationPlan": "plan",
@@ -22,12 +21,11 @@ KIND = {k: k for k in (*BIG, "section", *SMALL, "level")} | {
 TEXT = {"chapeau", "content", "continuation", "text"}
 NOTES = {"note", "statutoryNote", "editorialNote", "changeNote", "sourceCredit", "effectiveDateNote", "uscNote",
          "authority", "organizationNote", "explanationNote", "citationNote", "legislativeHistory"}
-#: USLM inline element → (HTML element, value of data-law or None)
-INLINE = {
-    "i": ("i", None), "b": ("b", None), "sup": ("sup", None), "sub": ("sub", None),
-    "term": ("dfn", None), "proviso": ("span", "proviso"), "shortTitle": ("cite", "short-title"),
-    "quotedText": ("q", None),
-}
+#: USLM inline element → the element written for it
+INLINE = {"i": "i", "b": "b", "sup": "sup", "sub": "sub", "term": "dfn", "proviso": "uslm-proviso",
+          "shortTitle": "uslm-short-title", "quotedText": "q"}
+#: Entries of a table of contents, also found with no `toc` around them.
+ITEMS = {"referenceItem", "groupItem", "headingItem", "tocItem"}
 #: Elements whose content is kept and whose tag is dropped.
 UNWRAP = {"inline", "span", "headingText", "fillIn", "elided", "committee", "p2", "center", "text", "content",
           "chapeau", "listContent", "docTitle", "name", "role", "signatureDate", "actionDescription", "notation", "autograph",
@@ -46,16 +44,6 @@ def kids(el):
 
 def tidy(s: str | None) -> str:
     return re.sub(r"[ \t\r\n]+", " ", (s or "").replace("\u00ad", ""))
-
-
-def html(tag: str, law: str | None = None, **attrs):
-    el = etree.Element(H + tag, nsmap={None: XH})
-    if law:
-        el.set("data-law", law)
-    for k, v in attrs.items():
-        if v is not None:
-            el.set(k.replace("_", "-"), v)
-    return el
 
 
 def add_text(el, s: str) -> None:
@@ -90,8 +78,8 @@ class Flow:
         if self.p is None:
             self.p = html("p", data_cont="" if self.cont else None)
             node = self.p
-            for tag, law, attrs in self.open:
-                child = html(tag, law, **attrs)
+            for tag, attrs in self.open:
+                child = html(tag, **attrs)
                 node.append(child)
                 node = child
 
@@ -102,14 +90,14 @@ class Flow:
         self.begin()
         add_text(self.deepest(), s)
 
-    def inline(self, el, tag: str, law: str | None, **attrs) -> None:
+    def inline(self, el, tag: str, **attrs) -> None:
         self.begin()
-        self.deepest().append(html(tag, law, **attrs))
-        self.open.append((tag, law, attrs))
+        self.deepest().append(html(tag, **attrs))
+        self.open.append((tag, attrs))
         self.walk(el)
         if self.p is not None:
             node = self.deepest()
-            if not node.text and not len(node) and tag != "span":
+            if not node.text and not len(node) and not tag.startswith("uslm-"):
                 node.getparent().remove(node)
         self.open.pop()
 
@@ -132,6 +120,11 @@ class Flow:
         self.cont = True
         if el is not None:
             self.out.append(el)
+
+    def contents(self, made: list) -> None:
+        """A table of contents and the notes set in it."""
+        self.block(made[0] if made else None)
+        self.out += made[1:]
 
     def walk(self, el) -> None:
         self.text(el.text)
@@ -157,29 +150,28 @@ class Flow:
                 conv.quoted -= 1
                 self.block(q)
             else:
-                self.inline(c, "q", None, cite=origin)
+                self.inline(c, "q", cite=origin)
         elif n == "ref":
             if "footnoteRef" in (c.get("class") or ""):
                 self.leaf(conv.marker(c))
             elif c.get("href"):
-                self.inline(c, "a", None, href=conv.href(c.get("href")) + conv.of_note(c),
+                self.inline(c, "a", href=conv.href(c.get("href")) + conv.of_note(c),
                             **conv.et_seq(c.get("href")))
             else:
                 self.walk(c)
         elif n == "a" and c.get("href"):
-            self.inline(c, "a", None, href=conv.href(c.get("href")))
+            self.inline(c, "a", href=conv.href(c.get("href")))
         elif n in ("date", "approvedDate"):
             if re.fullmatch(r"\d{4}-\d\d-\d\d", c.get("date") or ""):
-                self.inline(c, "time", None, datetime=c.get("date"))
+                self.inline(c, "time", datetime=c.get("date"))
             else:
                 self.walk(c)
         elif n == "amendingAction":
-            self.inline(c, "span", "verb", data_op=c.get("type"))
+            self.inline(c, "uslm-verb", type=c.get("type"))
         elif n in INLINE:
-            tag, law = INLINE[n]
-            self.inline(c, tag, law)
+            self.inline(c, INLINE[n])
         elif n == "inline" and "smallCaps" in (c.get("class") or "").split() and self.open_heading is False:
-            self.inline(c, "span", "sc")
+            self.inline(c, "uslm-sc")
         elif n == "page":
             self.leaf(conv.page(c))
         elif n == "br":
@@ -187,9 +179,10 @@ class Flow:
         elif n in ("sidenote", "footnote", "endnote") or (n == "note" and c.get("type") == "footnote"):
             self.asides.append(conv.aside(c, "sidenote" if n == "sidenote" else "footnote"))
         elif n in ("toc", "index"):
-            self.block(conv.toc(c))
-        elif n == "referenceItem":
-            self.block(conv.toc(c.getparent()) if c.getprevious() is None else None)
+            self.contents(conv.toc(c))
+        elif n in ITEMS:
+            first = not any(isinstance(x.tag, str) and name(x) in ITEMS for x in c.itersiblings(preceding=True))
+            self.contents(conv.toc(c.getparent()) if first else [])
         elif n == "table":
             self.block(conv.table(c))
         elif n == "layout":
@@ -202,7 +195,8 @@ class Flow:
             f = conv.flow(c, heading=True)
             for x in f:
                 if x.tag == H + "p":
-                    x.set("data-law", "cross-heading")
+                    x.tag = U + "cross-heading"
+                    x.attrib.pop("data-cont", None)
             self.block(None)
             self.out += f
         elif n in NOTES or n == "notes":
@@ -212,7 +206,7 @@ class Flow:
         elif n == "num" and name(c.getparent()) in ("footnote", "note"):
             pass
         elif n == "num":
-            self.inline(c, "span", "num")
+            self.inline(c, "uslm-num")
         elif n in UNWRAP:
             self.walk(c)
         else:
@@ -233,14 +227,14 @@ def kids_deep(el):
 
 def holds_blocks(el) -> bool:
     """A quotation of provisions, paragraphs or tables, and not of words in a sentence."""
-    return any(name(d) in KIND or name(d) in ("p", "toc", "table", "list", "crossHeading", "layout", "notes")
+    return any(name(d) in KIND or name(d) in ("p", "toc", "referenceItem", "table", "list", "crossHeading", "layout", "notes")
                for d in kids_deep(el))
 
 
 def prune(el) -> None:
     """Drop wrappers left empty where a block split them, and spaces at the ends."""
     for d in list(el.iter()):
-        if d is not el and d.tag not in (H + "br", H + "img") and not d.get("data-page") \
+        if d is not el and d.tag not in (H + "br", H + "img") and d.tag != U + "page" \
                 and not len(d) and not (d.text or "").strip() and d.getparent() is not None:
             parent, tail, text = d.getparent(), d.tail or "", d.text or ""
             prev = d.getprevious()
@@ -251,7 +245,7 @@ def prune(el) -> None:
             d.tail = None
             parent.remove(d)
     first = el
-    while not (first.text or "").strip() and len(first) and not first[0].get("data-page"):
+    while not (first.text or "").strip() and len(first) and first[0].tag != U + "page":
         first.text = None
         first = first[0]
     if first.text:
@@ -288,21 +282,21 @@ class Converter:
 
     @staticmethod
     def of_note(ref) -> str:
-        """`26 U.S.C. 3304 note` is the note under section 3304; USLM's href is the section's."""
+        """`26 U.S.C. 3304 note` is a note under section 3304; USLM's href is the section's, or the title's for `51 U.S.C. note`."""
         h = ref.get("href")
         cites = re.search(r"\bnotes?\b", "".join(ref.itertext())) or re.match(r",? notes?\b", ref.tail or "")
-        return ":note" if cites and re.match(r"/us/usc/t[^/]+/s[^/]+$", h.strip()) else ""
+        return ":note" if cites and re.match(r"/us/usc/t[^/]+(/|$)", h.strip()) else ""
 
     def marker(self, el):
-        a = html("a", "footnote-ref", href="#" + el.get("idref", ""), role="doc-noteref")
+        a = html("a", href="#" + el.get("idref", ""), role="doc-noteref")
         a.text = "".join(el.itertext()).strip()
         return a
 
     def page(self, el):
         ident = re.sub(r"[\u2010-\u2015]", "-", el.get("identifier") or "")
-        s = html("span", "page", role="doc-pagebreak")
+        s = uslm("page", role="doc-pagebreak")
         label = tidy("".join(el.itertext())).strip()
-        s.set("data-page", label or "?")
+        s.set("label", label or "?")
         s.set("aria-label", label or "?")
         if ident.startswith("/us/stat/") and not self.quoted:
             s.set("id", self.paths.take(ident[4:]))
@@ -317,14 +311,14 @@ class Converter:
         f.end()
         return f.out
 
-    def aside(self, el, law: str):
-        a = html("aside", law, id=(el.get("id") if law == "footnote" else None))
-        if law == "footnote":
+    def aside(self, el, kind: str):
+        a = uslm(kind, id=(el.get("id") if kind == "footnote" else None))
+        if kind == "footnote":
             a.set("role", "doc-footnote")
         num = next((c for c in kids(el) if name(c) == "num"), None)
         a.extend(self.flow(el))
         if num is not None and len(a):
-            s = html("span", "num")
+            s = uslm("num")
             s.text = tidy("".join(num.itertext())).strip()
             s.tail = " " + (a[0].text or "").lstrip()
             a[0].text = None
@@ -336,9 +330,9 @@ class Converter:
     def level(self, el):
         n = name(el)
         kind = KIND[n]
-        sec = html("section", kind)
+        sec = uslm(kind)
         if el.get("status"):
-            sec.set("data-status", el.get("status"))
+            sec.set("status", el.get("status"))
         num = next((c for c in kids(el) if name(c) == "num"), None)
         head = next((c for c in kids(el) if name(c) == "heading"), None)
         saved = self.path, self.big
@@ -352,7 +346,7 @@ class Converter:
             self.fill(h, head, asides, heading=True)
             headed = True
         if num is not None and "".join(num.itertext()).strip():
-            s = html("span", "num")
+            s = uslm("num")
             self.fill(s, num, asides)
             kidnames = [name(c) for c in kids(el)]
             if h is not None and kidnames.index("num") < kidnames.index("heading"):
@@ -374,7 +368,7 @@ class Converter:
             if c is num or c is head:
                 continue
             if m == "sourceCredit":
-                footer = html("footer", "source-credit")
+                footer = uslm("source-credit")
                 footer.extend(self.flow(c))
                 sec.append(footer)
             elif m in KIND:
@@ -424,7 +418,7 @@ class Converter:
         path = self.paths.take(path)
         sec.set("id", path)
         if num is not None and num.get("endValue"):
-            sec.set("data-through", re.sub(r"[^/]+$", segment(kind, clean(num.get("endValue"))), path))
+            sec.set("through", re.sub(r"[^/]+$", segment(kind, clean(num.get("endValue"))), path))
         self.path = [path]
         if kind != "section" and kind not in SMALL and kind != "level":
             self.big = [path]
@@ -435,25 +429,25 @@ class Converter:
         return True
 
     numbered_one = False
+    editorial = False
 
     # ---- notes, tables, lists
 
     def note(self, el):
         n = name(el)
         if n == "notes":
-            box = html("aside", "notes")
+            box = uslm("notes")
             for c in kids(el):
                 box.append(self.note(c)) if name(c) in NOTES else box.extend(self.flow(c))
             return box
         if n == "sourceCredit":
-            f = html("footer", "source-credit")
+            f = uslm("source-credit")
             f.extend(self.flow(el))
             return f
-        inside = el.getparent() is not None and name(el.getparent()) == "notes"
-        s = html("section" if inside else "aside", "note")
+        s = uslm("note")
         topic = el.get("topic") or ("legislativeHistory" if n == "legislativeHistory" else None)
         if topic:
-            s.set("data-topic", re.sub(r"(?<=[a-z])([A-Z])", lambda m: "-" + m[1].lower(), topic))
+            s.set("topic", re.sub(r"(?<=[a-z])([A-Z])", lambda m: "-" + m[1].lower(), topic))
         saved, self.quoted = self.quoted, self.quoted + 1
         head = next((c for c in kids(el) if name(c) == "heading"), None)
         asides: list = []
@@ -515,7 +509,7 @@ class Converter:
             cell.extend(out)
 
     def layout(self, el):
-        t = html("table", "columns")
+        t = html("table", role="presentation")
         body = html("tbody")
         t.append(body)
         rows = [c for c in kids(el)]
@@ -534,39 +528,88 @@ class Converter:
             body.append(r)
         return t
 
-    def toc(self, el):
-        nav = html("nav", "contents")
-        ol = html("ol")
-        nav.append(ol)
-        head = next((c for c in kids(el) if name(c) == "heading"), None)
-        if head is not None:
-            p = html("p", "cross-heading")
-            self.fill(p, head, [])
-            nav.insert(0, p)
-        for it in el.iter("{*}referenceItem", "{*}tocItem", "{*}groupItem", "{*}headingItem"):
-            if any(name(a) in ("referenceItem", "tocItem") for a in it.iterancestors()):
+    def toc(self, el) -> list:
+        """`<uslm-toc>`: a list of links, nested as the levels are, and after it the notes set in the table."""
+        inside = any(name(a) in ("section", "quotedContent") for a in el.iterancestors())
+        toc = uslm("toc", origin="editorial" if self.editorial and not inside else None)
+        after: list = []
+        for c in kids(el):
+            if name(c) in ("heading", "subheading"):
+                h = uslm("cross-heading")
+                self.fill(h, c, after)
+                toc.append(h)
+        rows = entries(el)
+        lists = [html("ol")]
+        for r, depth in zip(rows, nest(rows)):
+            if "head" in r:
+                h = self.toc_head(r["head"], after)
+                # The head stands over the entries under the last one, or over the table.
+                if len(h):
+                    lists[-1][-1].append(h) if len(lists[-1]) else toc.append(h)
                 continue
-            cells = [c for c in kids(it) if name(c) in ("designator", "label", "column", "target")] or [it]
-            li = html("li", data_level=it.get("role") if name(it) == "groupItem" else None)
-            for i, c in enumerate(cells):
-                text = tidy(without_pages(c)).strip()
-                ref = next(iter(c.iter("{*}ref")), None)
-                node = html("a", href=self.href(ref.get("href"))) if ref is not None and ref.get("href") else html("span")
-                node.text = text
-                if i == 0 and len(cells) > 1:
-                    node.set("data-law", "num")
-                elif name(c) == "target":
-                    node.set("data-law", "page-number")
-                elif node.tag == H + "span":
-                    add_text(li, (" " if i else "") + text)
-                    continue
-                if i:
-                    add_text(li, " ")
-                li.append(node)
-            for pg in it.iter("{*}page"):
-                li.append(self.page(pg))
-            ol.append(li)
-        return nav if len(ol) else None
+            del lists[depth + 1:]
+            while len(lists) <= depth:
+                lists.append(html("ol"))
+                lists[-2][-1].append(lists[-1])
+            lists[-1].append(self.toc_entry(r, after))
+        if len(lists[0]):
+            toc.append(lists[0])
+        for c in el.iter("{*}sidenote"):
+            after.append(self.aside(c, "sidenote"))
+        return [toc, *after] if len(lists[0]) else after
+
+    def toc_head(self, el, after: list):
+        h = uslm("toc-head")
+        for c in kids(el) or [el]:
+            cell = html("span")
+            self.fill(cell, c, after)
+            if "".join(cell.itertext()).strip():
+                if len(h):
+                    h[-1].tail = " "
+                h.append(cell)
+        return h
+
+    def toc_entry(self, r: dict, after: list):
+        li = html("li", data_kind=r["kind"])
+        link = html("a", href=self.href(r["link"])) if r["link"] else html("span")
+        li.append(link)
+        marks: list = []
+        num, label, *locators = r["cells"]
+        for part, cell in (("num", num), ("label", label), *(("locator", x) for x in locators)):
+            box = uslm(part)
+            if cell is not None:
+                # The entry is one link, so a reference inside it is its words.
+                inner: list = []
+                self.fill(box, without(cell, "sidenote"), inner)
+                after += [x for x in inner if law(x) == "footnote"]
+                marks += [x for x in box if is_note_mark(x) or law(x) == "page"]
+                for x in list(box.iter(H + "a", U + "page")):
+                    unwrap(x, keep=not is_note_mark(x) and law(x) != "page")
+            if not "".join(box.itertext()).strip():
+                continue
+            if part == "locator":
+                li.append(box)
+                link.tail = " "
+            elif part == "num":
+                link.append(box)
+                box.tail = " "
+            else:
+                add_text(link, box.text or "")
+                for x in list(box):
+                    link.append(x)
+        said = link.text or ""
+        if num is None and (m := re.match(r"[“\"\s]*(?:sub)?(?:chapter|part|title|division)\s+\S+?\s*—", said, re.I)):
+            box = uslm("num")
+            box.text, box.tail, link.text = m[0], " " + said[m.end():].lstrip(), None
+            link.insert(0, box)
+        for x in marks:
+            x.tail = None
+            li.append(x)
+        for x in r["el"].iter("{*}page"):
+            if not any(name(a) in ("designator", "label", "target", "column") for a in x.iterancestors()) and \
+                    next(a for a in x.iterancestors() if name(a) in ("referenceItem", "groupItem", "tocItem")) is r["el"]:
+                li.append(self.page(x))
+        return li
 
     def list(self, el):
         ul = html("ul")
@@ -589,6 +632,32 @@ class Converter:
         return copy
 
 
+def without(el, *names):
+    copy = etree.fromstring(etree.tostring(el, with_tail=False))
+    for x in [x for x in copy.iter() if isinstance(x.tag, str) and name(x) in names]:
+        prev = x.getprevious()
+        if x.tail:
+            if prev is not None:
+                prev.tail = (prev.tail or "") + x.tail
+            else:
+                x.getparent().text = (x.getparent().text or "") + x.tail
+        x.tail = None
+        x.getparent().remove(x)
+    return copy
+
+
+def unwrap(el, keep: bool) -> None:
+    """Take a tag out, with its words or without them."""
+    parent, prev = el.getparent(), el.getprevious()
+    s = ("".join(el.itertext()) if keep else "") + (el.tail or "")
+    el.tail = None
+    parent.remove(el)
+    if prev is not None:
+        prev.tail = (prev.tail or "") + s
+    else:
+        parent.text = s if parent.text is None else parent.text + s
+
+
 def restarts(el) -> bool:
     """Does the document use a section number twice? Then sections carry their divisions and titles."""
     seen = set()
@@ -603,6 +672,11 @@ def restarts(el) -> bool:
     return False
 
 
+#: Titles of the Code enacted as law, tables of contents included (listed under 1 U.S.C. 204).
+POSITIVE_LAW = {"1", "3", "4", "5", "9", "10", "11", "13", "14", "17", "18", "23", "28", "31", "32", "35", "36", "37",
+                "38", "39", "40", "41", "44", "46", "49", "51", "54"}
+
+
 def sections(el):
     for s in el.iter("{*}section"):
         if not any(name(a) in ("quotedContent", "note", "notes") for a in s.iterancestors()):
@@ -610,13 +684,14 @@ def sections(el):
 
 
 def convert(el, doc: str) -> tuple:
-    """An `<article>` for a document or for one level of it, and what was not recognized."""
+    """A `<uslm-doc>` for a document or for one level of it, and what was not recognized."""
     n = name(el)
     conv = Converter(doc)
+    conv.editorial = "/usc/" in doc and doc.rsplit("/t", 1)[-1] not in POSITIVE_LAW
     conv.restarts = restarts(el)
     conv.numbered_one = any(
         (c.get("value") or "") == "1" for s in sections(el) for c in kids(s) if name(c) == "num")
-    art = html("article", DOC_KIND.get(n, "act" if "/usc/" not in doc else "code"), data_doc=conv.doc)
+    art = uslm("doc", type=DOC_KIND.get(n, "act" if "/usc/" not in doc else "code"), path=conv.doc)
     if n in KIND:
         art.append(conv.level(el))
         localize(art)
@@ -624,7 +699,7 @@ def convert(el, doc: str) -> tuple:
     main = next((c for c in kids(el) if name(c) == "main"), el)
     header = html("header")
     for lt in main.iter("{*}officialTitle"):
-        p = html("p", "long-title")
+        p = uslm("long-title")
         conv.fill(p, lt, header)
         header.insert(0, p)
         for c in lt.getparent():
@@ -633,14 +708,14 @@ def convert(el, doc: str) -> tuple:
         break
     preface = next((c for c in kids(el) if name(c) == "preface"), None)
     if preface is not None:
-        p = html("p", "number")
+        p = uslm("number")
         for c in kids(preface):
             p.append(conv.page(c)) if name(c) == "page" else say(p, re.sub(r"\s+", " ", "".join(c.itertext())).strip() + " ")
         header.insert(0, p)
-    for tag, law in (("enactingFormula", "enacting"), ("resolvingClause", "resolving")):
+    for tag, kind in (("enactingFormula", "enacting"), ("resolvingClause", "resolving")):
         e = next((c for c in kids(main) if name(c) == tag), None)
         if e is not None:
-            p = html("p", law)
+            p = uslm(kind)
             conv.fill(p, e, header)
             header.append(p)
     if len(header):
@@ -669,7 +744,7 @@ def convert(el, doc: str) -> tuple:
         elif m in ("longTitle", "enactingFormula", "resolvingClause", "officialTitle"):
             continue
         elif m == "action":
-            p = html("p", "approved")
+            p = uslm("approved")
             conv.fill(p, c, footer)
             footer.append(p)
         elif m in ("signatures", "signature", "legislativeHistory"):
@@ -691,10 +766,36 @@ def convert(el, doc: str) -> tuple:
 def localize(art) -> None:
     """A link is `#…` only where the provision is in the file; an excerpt cites the rest by path."""
     ids = {e.get("id") for e in art.iter() if e.get("id")}
+    link_contents(art, ids)
     for a in art.iter(H + "a"):
         h = a.get("href") or ""
-        if h.startswith("#") and a.get("data-law") != "footnote-ref" and h[1:].split(":")[0] not in ids:
-            a.set("href", f"{art.get('data-doc')}/{h[1:]}")
+        if h.startswith("#") and not is_note_mark(a) and h[1:].split(":")[0] not in ids:
+            a.set("href", f"{art.get('path')}/{h[1:]}")
+
+
+def link_contents(art, ids: set) -> None:
+    """Link each entry of a table of contents to the level of its kind and number, nearest the table."""
+    ends: dict = {}
+    for i in ids:
+        ends.setdefault(i.rsplit("/", 1)[-1], []).append(i)
+    for toc in art.iter(U + "toc"):
+        above = [a for a in toc.iterancestors()]
+        if any(a.tag == H + "blockquote" for a in above):
+            continue
+        near = [a.get("id") for a in above if a.get("id")]
+        for li in toc.iter(H + "li"):
+            entry = li[0]
+            if entry.tag == H + "a" or not len(entry) or law(entry[0]) != "num":
+                continue
+            step = segment(li.get("data-kind") or "", designator("".join(entry[0].itertext())))
+            parent = li.getparent().getparent()
+            holder = (parent[0].get("href") or "")[1:] if parent.tag == H + "li" else ""
+            found = ends.get(step, []) if li.get("data-kind") in PREFIX else []
+            best = [i for i in found if holder and i.startswith(holder + "/")] or \
+                [i for n in near for i in found if i.startswith(n.rsplit("/", 1)[0] + "/")][:1] or found
+            if len(best) == 1 or best and not holder:
+                entry.tag = H + "a"
+                entry.set("href", "#" + min(best, key=len))
 
 
 def say(p, words: str) -> None:
@@ -708,13 +809,14 @@ def signatures(conv, el) -> list:
     out = conv.flow(el)
     for p in out:
         if p.tag == H + "p":
-            p.set("data-law", "signature")
+            p.tag = U + "signature"
+            p.attrib.pop("data-cont", None)
     return out
 
 
-BLOCKS = {H + n for n in ("section", "header", "footer", "aside", "blockquote", "nav", "ol", "ul", "li", "p", "table",
+BLOCKS = {H + n for n in ("header", "footer", "blockquote", "ol", "ul", "li", "p", "table",
                           "caption", "thead", "tbody", "tfoot", "tr", "h1", "h2", "h3", "h4", "h5", "h6")}
-
+INLINE_LAW = {U + n for n in ("num", "locator", "op", "verb", "old", "new", "at", "through", "proviso", "short-title", "sc", "page")}
 VOID = {H + "br", H + "img", H + "col"}
 
 
@@ -723,7 +825,7 @@ def lines(el) -> None:
     for c in el:
         if not len(c) and not c.text and c.tag not in VOID:
             c.text = ""  # written <span></span>, which an HTML parser reads as empty
-        if c.tag in BLOCKS and not (c.tail or "").strip():
+        if (c.tag in BLOCKS or c.tag.startswith(U) and c.tag not in INLINE_LAW) and not (c.tail or "").strip():
             c.tail = "\n"
         lines(c)
 
@@ -736,7 +838,7 @@ def document(article, title: str, stylesheet: str = "../css/uscode.css", meta: d
     t.text = title
     head.append(t)
     head.append(html("meta", name="viewport", content="width=device-width, initial-scale=1"))
-    head.append(html("link", rel="canonical", href=article.get("data-doc")))
+    head.append(html("link", rel="canonical", href=article.get("path")))
     for k, v in (meta or {}).items():
         for one in v if isinstance(v, list) else [v]:
             head.append(html("meta", name=k, content=one))

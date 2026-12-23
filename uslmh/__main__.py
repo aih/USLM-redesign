@@ -4,6 +4,7 @@
     python -m uslmh back FILE.xhtml [-o OUT.xml]
     python -m uslmh check FILE.xhtml…
     python -m uslmh find FILE.xhtml PATH
+    python -m uslmh read FILE.xhtml PATH      a provision with the lead-ins and closing text it is read with
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from lxml import etree
 
 from . import check as rules
 from . import find, from_uslm, instructions, to_uslm
+from .names import U
 
 SCHEMA = Path(__file__).resolve().parent.parent / "schema" / "uslm-h.rng"
 PARSER = etree.XMLParser(huge_tree=True)
@@ -53,7 +55,7 @@ def back(args) -> int:
 
 
 def article_of(root):
-    return root if root.tag == rules.H + "article" else next(root.iter(rules.H + "article"))
+    return root if root.tag == U + "doc" else next(root.iter(U + "doc"))
 
 
 def write(el, out: str | None) -> None:
@@ -84,6 +86,12 @@ def show(args) -> int:
     return 0
 
 
+def read(args) -> int:
+    lines = find.read(article_of(etree.parse(args.file, PARSER).getroot()), args.path)
+    print("\n".join(lines) if lines else "nothing at " + args.path, file=sys.stdout if lines else sys.stderr)
+    return 0 if lines else 1
+
+
 def main() -> int:
     p = argparse.ArgumentParser(prog="uslmh", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(required=True)
@@ -104,6 +112,10 @@ def main() -> int:
     a.add_argument("file")
     a.add_argument("path")
     a.set_defaults(run=show)
+    a = sub.add_parser("read")
+    a.add_argument("file")
+    a.add_argument("path")
+    a.set_defaults(run=read)
     args = p.parse_args()
     return args.run(args)
 

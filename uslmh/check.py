@@ -6,27 +6,27 @@
 2. The `id` of a level below a section is its parent's `id`, a slash, and the
    designator its number prints. Text set in notes and quotations has no path.
 3. A link inside the document reaches an `id`, or a part named by a path (`:lead`).
-4. An operation holds what its `data-op` calls for.
+4. An operation holds what its `type` calls for.
 5. `data-cont` follows a block.
+6. An entry of a table of contents and the level it links to have the same kind and number.
 """
 
 from __future__ import annotations
 
 import re
 
-from .ids import SMALL, clean, designator
+from .ids import SMALL, designator
+from .names import H, U, is_heading, law
 
-H = "{http://www.w3.org/1999/xhtml}"
-HEADINGS = {H + f"h{i}" for i in range(1, 7)}
 NEEDS = {"strike": ("old",), "replace": ("old", "new"), "insert": ("new",), "redesignate": ("old", "new"),
          "restate": ("new",), "repeal": ()}
 
 
 def number(sec):
     for c in sec[:2]:
-        if c.get("data-law") == "num":
+        if law(c) == "num":
             return c
-        if c.tag in HEADINGS and len(c) and c[0].get("data-law") == "num":
+        if is_heading(c) and len(c) and law(c[0]) == "num":
             return c[0]
     return None
 
@@ -42,20 +42,19 @@ def check(root, links: bool = True) -> list[str]:
             if i in ids:
                 out.append(f"repeated id: {i}")
             ids[i] = el
-    for sec in root.iter(H + "section"):
-        kind = sec.get("data-law")
-        if kind in SMALL and sec.get("id"):
+    for sec in root.iter(*(U + k for k in SMALL)):
+        if sec.get("id"):
             up = sec.getparent()
             path = re.sub(r"~\d+$", "", sec.get("id"))
             base, _, last = path.rpartition("/")
-            if up.tag == H + "section" and up.get("id") and base != up.get("id"):
+            if (law(up) in SMALL or law(up) == "section") and up.get("id") and base != up.get("id"):
                 out.append(f"id does not extend its parent's: {sec.get('id')}")
             num = number(sec)
             if num is not None and designator("".join(num.itertext())).lower() != last.lower():
                 out.append(f"id does not end with the printed number: {sec.get('id')}")
-        elif kind in SMALL and not any(a.tag in (H + "blockquote", H + "aside") for a in sec.iterancestors()):
+        elif not any(a.tag == H + "blockquote" or law(a) in ("note", "notes", "sidenote", "footnote") for a in sec.iterancestors()):
             if number(sec) is not None:
-                out.append(f"level without an id: {kind}")
+                out.append(f"level without an id: {law(sec)}")
     for p in root.iter(H + "p"):
         if "data-cont" in p.attrib:
             prev = p.getprevious()
@@ -66,16 +65,22 @@ def check(root, links: bool = True) -> list[str]:
             h = a.get("href") or ""
             if h.startswith("#") and h[1:] not in ids and re.split(r":(?=[a-z])", h[1:])[0] not in ids:
                 out.append(f"link reaches nothing: {h}")
-    for op in root.iter(H + "span"):
-        if op.get("data-law") != "op":
-            continue
-        have = {x.get("data-law") for x in op.iter(H + "q", H + "a", H + "span")}
+        for li in root.iter(H + "li"):
+            a = li[0] if len(li) else None
+            if li.get("data-kind") and a is not None and (a.get("href") or "").startswith("#"):
+                to = ids.get(a.get("href")[1:])
+                num = number(to) if to is not None else None
+                if to is not None and (law(to) != li.get("data-kind") or num is not None and len(a) and law(a[0]) == "num" and
+                                       designator("".join(num.itertext())) != designator("".join(a[0].itertext()))):
+                    out.append(f"entry links to another level: {''.join(li.itertext())[:40]} → {a.get('href')}")
+    for op in root.iter(U + "op"):
+        have = {law(x) for x in op.iter()}
         n = op.getparent().getnext()
-        while n is not None and n.tag == H + "aside":
+        while n is not None and law(n) in ("sidenote", "footnote"):
             n = n.getnext()
-        if n is not None and n.tag == H + "blockquote" and n.get("data-law") == "new":
+        if n is not None and law(n) == "new":
             have.add("new")
-        missing = [x for x in NEEDS.get(op.get("data-op"), ()) if x not in have]
-        if missing and not (missing == ["old"] and op.get("data-target")):
+        missing = [x for x in NEEDS.get(op.get("type"), ()) if x not in have]
+        if missing and not (missing == ["old"] and op.get("target")):
             out.append(f"operation without {' or '.join(missing)}: {op.get('data-op')}: " + "".join(op.itertext())[:60])
     return out

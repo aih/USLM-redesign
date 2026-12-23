@@ -10,12 +10,12 @@
  },
  "by operation": {
   "replace": {
-   "with 12 or more inserted characters": 1355,
+   "with 12 or more inserted characters": 1356,
    "inserted words in the target provision": 779,
    "inserted words elsewhere in the section": 66
   },
   "insert": {
-   "with 12 or more inserted characters": 638,
+   "with 12 or more inserted characters": 645,
    "inserted words in the target provision": 400,
    "inserted words elsewhere in the section": 27
   }

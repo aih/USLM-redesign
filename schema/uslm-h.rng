@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  USLM-H 0.1: United States legislative markup in XHTML.
+  USLM-H 0.2: United States legislative markup in XHTML with custom elements.
   RELAX NG, compact syntax. docs/spec.md describes what each pattern is for.
   Rules a grammar cannot state (unique ids, ids that extend their parent's,
   links that reach something) are in uslmh/check.py.
@@ -9,7 +9,7 @@
   <start>
     <choice>
       <ref name="page"/>
-      <ref name="article"/>
+      <ref name="doc"/>
     </choice>
   </start>
   <define name="page">
@@ -36,15 +36,15 @@
       </element>
       <element name="body">
         <element name="main">
-          <ref name="article"/>
+          <ref name="doc"/>
         </element>
       </element>
     </element>
   </define>
   <!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - documents -->
-  <define name="article">
-    <element name="article">
-      <attribute name="data-law">
+  <define name="doc">
+    <element name="uslm-doc">
+      <attribute name="type">
         <choice>
           <value>act</value>
           <value>code</value>
@@ -54,7 +54,7 @@
           <value>presidential-document</value>
         </choice>
       </attribute>
-      <attribute name="data-doc">
+      <attribute name="path">
         <ref name="path"/>
       </attribute>
       <ref name="display"/>
@@ -94,61 +94,68 @@
     </element>
   </define>
   <define name="front">
-    <element name="p">
-      <attribute name="data-law">
-        <choice>
-          <value>long-title</value>
-          <value>enacting</value>
-          <value>resolving</value>
-          <value>number</value>
-        </choice>
-      </attribute>
+    <element>
+      <choice>
+        <name>uslm-long-title</name>
+        <name>uslm-enacting</name>
+        <name>uslm-resolving</name>
+        <name>uslm-number</name>
+      </choice>
       <ref name="display"/>
       <ref name="inline"/>
     </element>
   </define>
   <define name="back">
-    <element name="p">
-      <attribute name="data-law">
-        <choice>
-          <value>approved</value>
-          <value>signature</value>
-        </choice>
-      </attribute>
-      <optional>
-        <ref name="continued"/>
-      </optional>
+    <element>
+      <choice>
+        <name>uslm-approved</name>
+        <name>uslm-signature</name>
+      </choice>
       <ref name="display"/>
       <ref name="inline"/>
     </element>
   </define>
   <!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - levels -->
   <define name="level">
-    <element name="section">
-      <attribute name="data-law">
-        <ref name="level-kind"/>
-      </attribute>
+    <element>
+      <choice>
+        <name>uslm-division</name>
+        <name>uslm-subdivision</name>
+        <name>uslm-title</name>
+        <name>uslm-subtitle</name>
+        <name>uslm-chapter</name>
+        <name>uslm-subchapter</name>
+        <name>uslm-part</name>
+        <name>uslm-subpart</name>
+        <name>uslm-article</name>
+        <name>uslm-subarticle</name>
+        <name>uslm-rule</name>
+        <name>uslm-plan</name>
+        <name>uslm-appropriation</name>
+        <name>uslm-section</name>
+        <name>uslm-subsection</name>
+        <name>uslm-paragraph</name>
+        <name>uslm-subparagraph</name>
+        <name>uslm-clause</name>
+        <name>uslm-subclause</name>
+        <name>uslm-item</name>
+        <name>uslm-subitem</name>
+        <name>uslm-subsubitem</name>
+        <name>uslm-level</name>
+      </choice>
       <optional>
         <attribute name="id">
           <ref name="provision"/>
         </attribute>
       </optional>
       <optional>
-        <attribute name="data-through">
+        <attribute name="through">
           <ref name="provision"/>
         </attribute>
       </optional>
       <optional>
-        <attribute name="data-status">
-          <choice>
-            <value>repealed</value>
-            <value>omitted</value>
-            <value>transferred</value>
-            <value>renumbered</value>
-            <value>reserved</value>
-            <value>expired</value>
-            <value>terminated</value>
-          </choice>
+        <attribute name="status">
+          <ref name="status"/>
         </attribute>
       </optional>
       <ref name="display"/>
@@ -205,11 +212,19 @@
       <value>level</value>
     </choice>
   </define>
+  <define name="status">
+    <choice>
+      <value>repealed</value>
+      <value>omitted</value>
+      <value>transferred</value>
+      <value>renumbered</value>
+      <value>reserved</value>
+      <value>expired</value>
+      <value>terminated</value>
+    </choice>
+  </define>
   <define name="num">
-    <element name="span">
-      <attribute name="data-law">
-        <value>num</value>
-      </attribute>
+    <element name="uslm-num">
       <ref name="display"/>
       <ref name="inline"/>
     </element>
@@ -244,6 +259,7 @@
       <ref name="p"/>
       <ref name="cross-heading"/>
       <ref name="quotation"/>
+      <ref name="added"/>
       <ref name="table"/>
       <ref name="contents"/>
       <ref name="bullets"/>
@@ -254,44 +270,27 @@
   <define name="p">
     <element name="p">
       <optional>
-        <ref name="continued"/>
+        <attribute name="data-cont">
+          <value/>
+        </attribute>
       </optional>
       <optional>
         <attribute name="id">
-          <ref name="part"/>
+          <ref name="provision"/>
         </attribute>
       </optional>
       <ref name="display"/>
       <ref name="inline"/>
     </element>
   </define>
-  <define name="continued">
-    <attribute name="data-cont">
-      <value/>
-    </attribute>
-  </define>
   <define name="cross-heading">
-    <element name="p">
-      <attribute name="data-law">
-        <value>cross-heading</value>
-      </attribute>
-      <optional>
-        <ref name="continued"/>
-      </optional>
+    <element name="uslm-cross-heading">
       <ref name="display"/>
       <ref name="inline"/>
     </element>
   </define>
   <define name="quotation">
     <element name="blockquote">
-      <optional>
-        <attribute name="data-law">
-          <choice>
-            <value>new</value>
-            <value>old</value>
-          </choice>
-        </attribute>
-      </optional>
       <optional>
         <attribute name="cite">
           <ref name="path"/>
@@ -307,11 +306,18 @@
       </zeroOrMore>
     </element>
   </define>
+  <!-- Provisions an instruction inserts, after the paragraph that holds the instruction. -->
+  <define name="added">
+    <element name="uslm-new">
+      <ref name="display"/>
+      <ref name="quotation"/>
+    </element>
+  </define>
   <define name="table">
     <element name="table">
       <optional>
-        <attribute name="data-law">
-          <value>columns</value>
+        <attribute name="role">
+          <value>presentation</value>
         </attribute>
       </optional>
       <ref name="display"/>
@@ -376,31 +382,6 @@
     <ref name="display"/>
     <ref name="flow"/>
   </define>
-  <define name="contents">
-    <element name="nav">
-      <attribute name="data-law">
-        <value>contents</value>
-      </attribute>
-      <ref name="display"/>
-      <optional>
-        <ref name="cross-heading"/>
-      </optional>
-      <element name="ol">
-        <ref name="display"/>
-        <zeroOrMore>
-          <element name="li">
-            <optional>
-              <attribute name="data-level">
-                <ref name="level-kind"/>
-              </attribute>
-            </optional>
-            <ref name="display"/>
-            <ref name="inline"/>
-          </element>
-        </zeroOrMore>
-      </element>
-    </element>
-  </define>
   <define name="bullets">
     <element name="ul">
       <ref name="display"/>
@@ -430,6 +411,122 @@
       </optional>
     </element>
   </define>
+  <!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - tables of contents -->
+  <define name="contents">
+    <element name="uslm-toc">
+      <optional>
+        <attribute name="of">
+          <choice>
+            <ref name="path"/>
+            <ref name="fragment"/>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="origin">
+          <choice>
+            <value>enacted</value>
+            <value>editorial</value>
+            <value>generated</value>
+          </choice>
+        </attribute>
+      </optional>
+      <ref name="display"/>
+      <zeroOrMore>
+        <choice>
+          <ref name="cross-heading"/>
+          <ref name="toc-head"/>
+        </choice>
+      </zeroOrMore>
+      <ref name="entries"/>
+    </element>
+  </define>
+  <define name="toc-head">
+    <element name="uslm-toc-head">
+      <ref name="display"/>
+      <zeroOrMore>
+        <choice>
+          <element name="span">
+            <ref name="display"/>
+            <ref name="inline"/>
+          </element>
+          <text/>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+  <define name="entries">
+    <element name="ol">
+      <ref name="display"/>
+      <oneOrMore>
+        <ref name="entry"/>
+      </oneOrMore>
+    </element>
+  </define>
+  <define name="entry">
+    <element name="li">
+      <optional>
+        <attribute name="data-kind">
+          <ref name="level-kind"/>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="data-status">
+          <ref name="status"/>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="data-through">
+          <choice>
+            <ref name="path"/>
+            <ref name="fragment"/>
+          </choice>
+        </attribute>
+      </optional>
+      <ref name="display"/>
+      <choice>
+        <element name="a">
+          <attribute name="href">
+            <choice>
+              <ref name="path"/>
+              <ref name="fragment"/>
+            </choice>
+          </attribute>
+          <ref name="display"/>
+          <optional>
+            <ref name="num"/>
+          </optional>
+          <ref name="inline"/>
+        </element>
+        <element name="span">
+          <ref name="display"/>
+          <optional>
+            <ref name="num"/>
+          </optional>
+          <ref name="inline"/>
+        </element>
+      </choice>
+      <zeroOrMore>
+        <element name="uslm-locator">
+          <ref name="display"/>
+          <ref name="inline"/>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <choice>
+          <ref name="page-mark"/>
+          <ref name="footnote-ref"/>
+        </choice>
+      </zeroOrMore>
+      <zeroOrMore>
+        <ref name="toc-head"/>
+      </zeroOrMore>
+      <optional>
+        <ref name="entries"/>
+      </optional>
+    </element>
+  </define>
+  <!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - notes, credits -->
   <define name="aside">
     <choice>
       <ref name="sidenote"/>
@@ -438,24 +535,15 @@
     </choice>
   </define>
   <define name="sidenote">
-    <element name="aside">
-      <attribute name="data-law">
-        <value>sidenote</value>
-      </attribute>
+    <element name="uslm-sidenote">
       <ref name="display"/>
       <zeroOrMore>
-        <choice>
-          <ref name="block"/>
-          <ref name="cross-heading"/>
-        </choice>
+        <ref name="block"/>
       </zeroOrMore>
     </element>
   </define>
   <define name="footnote">
-    <element name="aside">
-      <attribute name="data-law">
-        <value>footnote</value>
-      </attribute>
+    <element name="uslm-footnote">
       <optional>
         <attribute name="id"/>
       </optional>
@@ -464,18 +552,12 @@
       </attribute>
       <ref name="display"/>
       <zeroOrMore>
-        <choice>
-          <ref name="block"/>
-          <ref name="cross-heading"/>
-        </choice>
+        <ref name="block"/>
       </zeroOrMore>
     </element>
   </define>
   <define name="credit">
-    <element name="footer">
-      <attribute name="data-law">
-        <value>source-credit</value>
-      </attribute>
+    <element name="uslm-source-credit">
       <ref name="display"/>
       <zeroOrMore>
         <ref name="block"/>
@@ -483,10 +565,7 @@
     </element>
   </define>
   <define name="notes">
-    <element name="aside">
-      <attribute name="data-law">
-        <value>notes</value>
-      </attribute>
+    <element name="uslm-notes">
       <ref name="display"/>
       <zeroOrMore>
         <choice>
@@ -498,41 +577,30 @@
     </element>
   </define>
   <define name="note">
-    <choice>
-      <element name="aside">
-        <ref name="note-content"/>
-      </element>
-      <element name="section">
-        <ref name="note-content"/>
-      </element>
-    </choice>
-  </define>
-  <define name="note-content">
-    <attribute name="data-law">
-      <value>note</value>
-    </attribute>
-    <optional>
-      <attribute name="id">
-        <ref name="provision"/>
-      </attribute>
-    </optional>
-    <optional>
-      <attribute name="data-topic">
-        <data type="NCName"/>
-      </attribute>
-    </optional>
-    <ref name="display"/>
-    <optional>
-      <ref name="heading"/>
-    </optional>
-    <zeroOrMore>
-      <choice>
-        <ref name="level"/>
-        <ref name="block"/>
-        <ref name="credit"/>
-        <ref name="notes"/>
-      </choice>
-    </zeroOrMore>
+    <element name="uslm-note">
+      <optional>
+        <attribute name="id">
+          <ref name="provision"/>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="topic">
+          <data type="NCName"/>
+        </attribute>
+      </optional>
+      <ref name="display"/>
+      <optional>
+        <ref name="heading"/>
+      </optional>
+      <zeroOrMore>
+        <choice>
+          <ref name="level"/>
+          <ref name="block"/>
+          <ref name="credit"/>
+          <ref name="notes"/>
+        </choice>
+      </zeroOrMore>
+    </element>
   </define>
   <define name="flow">
     <choice>
@@ -552,6 +620,7 @@
       <choice>
         <text/>
         <ref name="reference"/>
+        <ref name="quote"/>
         <ref name="operation"/>
         <ref name="verb"/>
         <ref name="operand"/>
@@ -563,7 +632,6 @@
         <ref name="page-mark"/>
         <ref name="footnote-ref"/>
         <ref name="num"/>
-        <ref name="page-number"/>
         <ref name="phrase"/>
         <ref name="math"/>
       </choice>
@@ -592,11 +660,19 @@
         </attribute>
       </optional>
       <optional>
-        <attribute name="data-law">
-          <choice>
-            <value>parallel</value>
-            <value>num</value>
-          </choice>
+        <attribute name="data-parallel">
+          <value/>
+        </attribute>
+      </optional>
+      <ref name="display"/>
+      <ref name="inline"/>
+    </element>
+  </define>
+  <define name="quote">
+    <element name="q">
+      <optional>
+        <attribute name="cite">
+          <ref name="path"/>
         </attribute>
       </optional>
       <ref name="display"/>
@@ -604,11 +680,8 @@
     </element>
   </define>
   <define name="operation">
-    <element name="span">
-      <attribute name="data-law">
-        <value>op</value>
-      </attribute>
-      <attribute name="data-op">
+    <element name="uslm-op">
+      <attribute name="type">
         <choice>
           <value>strike</value>
           <value>insert</value>
@@ -620,15 +693,19 @@
         </choice>
       </attribute>
       <optional>
-        <attribute name="data-target">
-          <choice>
-            <ref name="path"/>
-            <ref name="fragment"/>
-          </choice>
+        <attribute name="target">
+          <list>
+            <oneOrMore>
+              <choice>
+                <ref name="path"/>
+                <ref name="fragment"/>
+              </choice>
+            </oneOrMore>
+          </list>
         </attribute>
       </optional>
       <optional>
-        <attribute name="data-pos">
+        <attribute name="pos">
           <choice>
             <value>start</value>
             <value>end</value>
@@ -639,7 +716,7 @@
         </attribute>
       </optional>
       <optional>
-        <attribute name="data-count">
+        <attribute name="count">
           <choice>
             <value>all</value>
             <value>last</value>
@@ -648,7 +725,7 @@
         </attribute>
       </optional>
       <optional>
-        <attribute name="data-extent">
+        <attribute name="extent">
           <value>to-end</value>
         </attribute>
       </optional>
@@ -656,81 +733,37 @@
       <ref name="inline"/>
     </element>
   </define>
-  <!-- A verb USLM marks that has not been grouped into an operation. -->
-  <define name="verb">
-    <element name="span">
-      <attribute name="data-law">
-        <value>verb</value>
-      </attribute>
+  <!-- A quotation, a link to a provision, or words that name a mark (`text` has the mark). -->
+  <define name="operand">
+    <element>
+      <choice>
+        <name>uslm-old</name>
+        <name>uslm-new</name>
+        <name>uslm-at</name>
+        <name>uslm-through</name>
+      </choice>
       <optional>
-        <attribute name="data-op"/>
+        <attribute name="text"/>
       </optional>
       <ref name="display"/>
       <ref name="inline"/>
     </element>
   </define>
-  <define name="operand">
-    <choice>
-      <element name="q">
-        <optional>
-          <attribute name="data-law">
-            <ref name="role"/>
-          </attribute>
-        </optional>
-        <optional>
-          <attribute name="cite">
-            <ref name="path"/>
-          </attribute>
-        </optional>
-        <ref name="display"/>
-        <ref name="inline"/>
-      </element>
-      <element name="span">
-        <attribute name="data-law">
-          <ref name="role"/>
-        </attribute>
-        <optional>
-          <attribute name="data-text"/>
-        </optional>
-        <ref name="display"/>
-        <ref name="inline"/>
-      </element>
-      <element name="a">
-        <attribute name="data-law">
-          <ref name="role"/>
-        </attribute>
-        <attribute name="href">
-          <choice>
-            <ref name="path"/>
-            <ref name="fragment"/>
-          </choice>
-        </attribute>
-        <optional>
-          <attribute name="data-through">
-            <choice>
-              <ref name="path"/>
-              <ref name="fragment"/>
-            </choice>
-          </attribute>
-        </optional>
-        <ref name="display"/>
-        <ref name="inline"/>
-      </element>
-    </choice>
-  </define>
-  <define name="role">
-    <choice>
-      <value>old</value>
-      <value>new</value>
-      <value>at</value>
-      <value>through</value>
-    </choice>
+  <!-- A verb USLM marks that has not been grouped into an operation. -->
+  <define name="verb">
+    <element name="uslm-verb">
+      <optional>
+        <attribute name="type"/>
+      </optional>
+      <ref name="display"/>
+      <ref name="inline"/>
+    </element>
   </define>
   <define name="definition">
     <element name="dfn">
       <optional>
         <attribute name="id">
-          <ref name="part"/>
+          <ref name="provision"/>
         </attribute>
       </optional>
       <ref name="display"/>
@@ -738,12 +771,9 @@
     </element>
   </define>
   <define name="short-title">
-    <element name="cite">
-      <attribute name="data-law">
-        <value>short-title</value>
-      </attribute>
+    <element name="uslm-short-title">
       <optional>
-        <attribute name="data-for">
+        <attribute name="for">
           <ref name="fragment"/>
         </attribute>
       </optional>
@@ -761,13 +791,10 @@
     </element>
   </define>
   <define name="proviso">
-    <element name="span">
-      <attribute name="data-law">
-        <value>proviso</value>
-      </attribute>
+    <element name="uslm-proviso">
       <optional>
         <attribute name="id">
-          <ref name="part"/>
+          <ref name="provision"/>
         </attribute>
       </optional>
       <ref name="display"/>
@@ -775,32 +802,17 @@
     </element>
   </define>
   <define name="small-caps">
-    <element name="span">
-      <attribute name="data-law">
-        <value>sc</value>
-      </attribute>
-      <ref name="display"/>
-      <ref name="inline"/>
-    </element>
-  </define>
-  <define name="page-number">
-    <element name="span">
-      <attribute name="data-law">
-        <value>page-number</value>
-      </attribute>
+    <element name="uslm-sc">
       <ref name="display"/>
       <ref name="inline"/>
     </element>
   </define>
   <define name="page-mark">
-    <element name="span">
-      <attribute name="data-law">
-        <value>page</value>
-      </attribute>
+    <element name="uslm-page">
       <attribute name="role">
         <value>doc-pagebreak</value>
       </attribute>
-      <attribute name="data-page"/>
+      <attribute name="label"/>
       <attribute name="aria-label"/>
       <optional>
         <attribute name="id"/>
@@ -811,9 +823,6 @@
   </define>
   <define name="footnote-ref">
     <element name="a">
-      <attribute name="data-law">
-        <value>footnote-ref</value>
-      </attribute>
       <attribute name="href">
         <ref name="fragment"/>
       </attribute>
@@ -916,17 +925,9 @@
     </data>
   </define>
   <!-- s101/a/2/B   tI/stA   dC/tIII/s306   s4/a~2   tI:under(salaries-and-expenses) -->
-  <define name="step">
-    <data type="string">
-      <param name="pattern">[^\s/~:#()]+(~[0-9]+)?</param>
-    </data>
-  </define>
   <define name="provision">
     <data type="string">
       <param name="pattern">[^\s/~:#()]*(~[0-9]+)?(:[a-z]+(\([^\s()]+\))?(~[0-9]+)?)*(/[^\s/~:#()]+(~[0-9]+)?(:[a-z]+(\([^\s()]+\))?(~[0-9]+)?)*)*</param>
     </data>
-  </define>
-  <define name="part">
-    <ref name="provision"/>
   </define>
 </grammar>

@@ -10,7 +10,8 @@
     find(article, "s4/a:proviso(1)")         a proviso
     find(article, "s4:term(covered-entity)") the level that defines a term
     find(article, "tI:under(salaries-and-expenses)")  matter under a heading
-    find(article, "s1:toc(s101)")            an item in a table of contents
+    find(article, "s1:toc(s101)")            an entry in a table of contents
+    find(article, "s1/b:table(1):row(2)")    a table, or a row of its body
 
 Steps combine: `s4/a:lead:sentence(2)`. A path that begins `/us/` has the
 document's identifier taken off first.
@@ -20,29 +21,29 @@ from __future__ import annotations
 
 import re
 
-from .ids import LEVELS, designator, slug
+from .ids import LEVELS, designator, segment, slug
+from .names import H, U, is_heading, is_note_mark, law
 
-H = "{http://www.w3.org/1999/xhtml}"
 STEP = re.compile(r":([a-z]+)(?:\(([^()]*)\))?")
 ABBREVIATION = re.compile(r"(?:\b(?:U\.S\.C|U\.S|Pub|L|Stat|No|Nos|Sec|Secs|sec|secs|ch|Dr|Mr|Mrs|Ms|St|Inc|Co|Corp|Jr|"
                           r"et seq|Jan|Feb|Mar|Apr|Aug|Sept|Oct|Nov|Dec|cl|par|art|v|[A-Z])\.)$")
 
 
 def is_level(el) -> bool:
-    return el.tag == H + "section" and el.get("data-law") in LEVELS
+    return law(el) in LEVELS
 
 
 def text(el) -> str:
     """The words of the law in an element: marginal notes, footnotes and page marks left out."""
-    if el.tag == H + "aside" or el.get("data-law") in ("footnote-ref", "page", "source-credit", "notes"):
+    if is_note_mark(el) or law(el) in ("sidenote", "footnote", "note", "notes", "page", "source-credit"):
         return ""
     return (el.text or "") + "".join(
-        (text(c) if isinstance(c.tag, str) else "") + (" " if c.tag in (H + "p", H + "section", H + "li") else "") + (c.tail or "")
+        (text(c) if isinstance(c.tag, str) else "") + (" " if c.tag in (H + "p", H + "li") or law(c) in LEVELS else "") + (c.tail or "")
         for c in el)
 
 
 def level(article, path: str):
-    hits = [e for e in article.iter(H + "section") if e.get("id") == path]
+    hits = [e for e in article.iter() if e.get("id") == path and is_level(e)]
     if hits:
         return hits[0]
     # A citation may name the title or division of a section whose id leaves it out.
@@ -52,7 +53,7 @@ def level(article, path: str):
 
 def own(sec) -> list:
     """The level's text blocks and the levels among them, in order."""
-    return [c for c in sec if is_level(c) or c.tag in (H + "p", H + "blockquote", H + "table", H + "ul")]
+    return [c for c in sec if is_level(c) or c.tag in (H + "p", H + "blockquote", H + "table", H + "ul", U + "new")]
 
 
 def sentences(s: str) -> list[str]:
@@ -68,14 +69,14 @@ def sentences(s: str) -> list[str]:
 
 
 def find(article, path: str) -> str | None:
-    doc = article.get("data-doc")
+    doc = article.get("path")
     if path.startswith(doc):
         path = path[len(doc):]
     path = path.lstrip("/#")
     base = STEP.split(path)[0]
     steps = STEP.findall(path[len(base):])
     # Headings of appropriations are part of the id.
-    whole = next((e for e in article.iter(H + "section") if e.get("id") == path), None)
+    whole = next((e for e in article.iter() if e.get("id") == path and is_level(e)), None)
     if whole is not None:
         return text(whole)
     while steps and steps[0][0] == "under":
@@ -101,15 +102,15 @@ def find(article, path: str) -> str | None:
                 scope = scope[k + 1: end]
             here = " ".join(text(c) for c in scope)
         elif name == "heading":
-            h = next((c for c in sec if re.fullmatch(r"h\d", c.tag.split("}")[1])), None)
-            here = text(h)[len(text(h[0])) if len(h) and h[0].get("data-law") == "num" else 0:] if h is not None else None
+            h = next((c for c in sec if is_heading(c)), None)
+            here = text(h)[len(text(h[0])) if len(h) and law(h[0]) == "num" else 0:] if h is not None else None
         elif name == "num":
-            here = next((text(c) for c in sec.iter(H + "span") if c.get("data-law") == "num"), None)
+            here = next((text(c) for c in sec.iter(U + "num")), None)
         elif name == "p":
             ps = [c for c in scope if c.tag == H + "p" and "data-cont" not in c.attrib]
             here = text(ps[int(arg) - 1]) if int(arg) <= len(ps) else None
         elif name == "proviso":
-            ps = [e for c in scope if not is_level(c) for e in c.iter(H + "span") if e.get("data-law") == "proviso"]
+            ps = [e for c in scope if not is_level(c) for e in c.iter(U + "proviso")]
             here = text(ps[int(arg) - 1]) if int(arg) <= len(ps) else None
         elif name == "sentence":
             s = here if here is not None else " ".join(
@@ -126,17 +127,50 @@ def find(article, path: str) -> str | None:
                         up = up.getparent()
                     return text(up)
             # A term the file does not mark: the level whose text begins `the term “X”`.
-            for lv in [sec, *(e for e in sec.iter(H + "section") if is_level(e))]:
+            for lv in [sec, *(e for e in sec.iter() if is_level(e))]:
                 words = " ".join(text(c) for c in own(lv) if c.tag == H + "p")
                 if any(slug(q) == arg for q in re.findall(r"\bterms? “([^”]+?),?”", words)):
                     return text(lv)
             return None
+        elif name == "table":
+            tables = [t for c in scope if not is_level(c) for t in ([c] if c.tag == H + "table" else c.iter(H + "table"))]
+            if int(arg) > len(tables):
+                return None
+            scope = [tables[int(arg) - 1]]
+            here = text(scope[0])
+        elif name == "row":
+            rows = [r for c in scope for b in c.iter(H + "tbody") for r in b]
+            here = " ".join(text(c) for c in rows[int(arg) - 1]) if int(arg) <= len(rows) else None
         elif name == "toc":
-            want = re.sub(r"^[a-z]+", "", arg)
-            here = next((text(li) for li in sec.iter(H + "li") for n in li
-                         if n.get("data-law") == "num" and designator(text(n)).lower() == want.lower()), None)
+            here = next((text(li) for li in sec.iter(H + "li") for n in li.iterchildren(H + "a", H + "span")
+                         if len(n) and law(n[0]) == "num" and
+                         segment(li.get("data-kind") or "", designator(text(n[0]))).lower() == arg.lower()), None)
         else:
             raise ValueError(f"no part is called {name}")
         if here is None:
             return None
     return here if steps else text(sec)
+
+
+def read(article, path: str) -> list[str] | None:
+    """A provision with the words it is read with: the lead-in of each level above it, itself, and the text after each list.
+
+    Position gives all of it. The section is the outermost level read.
+    """
+    base = STEP.split(path[len(article.get("path")):] if path.startswith(article.get("path")) else path)[0].lstrip("/#")
+    sec = level(article, base)
+    if sec is None:
+        return None
+    before, after = [], []
+    child = sec
+    while law(child) != "section" and is_level(child.getparent()):
+        up = child.getparent()
+        blocks = own(up)
+        at = [i for i, c in enumerate(blocks) if is_level(c)]
+        num = next((text(c) for c in up.iterchildren(U + "num")), None) or \
+            next((text(h[0]) for h in up if is_heading(h) and len(h) and law(h[0]) == "num"), "")
+        lead = " ".join(text(c) for c in blocks[: at[0]]).strip()
+        before.insert(0, f"{num} {lead}" if lead else "")
+        after.append(" ".join(text(c) for c in blocks[at[-1] + 1:]).strip())
+        child = up
+    return [s for s in (re.sub(r"\s+", " ", x).strip() for x in (*before, text(sec), *after)) if s]

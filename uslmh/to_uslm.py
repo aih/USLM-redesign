@@ -13,15 +13,17 @@ import re
 from lxml import etree
 
 from .ids import LEVELS, designator
+from .names import H, is_heading, is_note_mark, law
 
 U = "{http://schemas.gpo.gov/xml/uslm}"
-H = "{http://www.w3.org/1999/xhtml}"
 KIND = {"appropriation": "appropriations", "rule": "courtRule", "plan": "reorganizationPlan"}
 INLINE = {"i": "i", "b": "b", "sup": "sup", "sub": "sub", "dfn": "term", "q": "quotedText"}
-SPAN = {"proviso": "proviso", "num": "num"}
+OPERAND = {"old", "new", "at", "through"}
+LAW = {"proviso": "proviso", "num": "num", "short-title": "shortTitle"}
 VERB = {"strike": "delete", "replace": "delete", "insert": "insert", "redesignate": "redesignate",
         "repeal": "repeal", "restate": "amend", "amend": "amend"}
-BLOCK = {"blockquote", "table", "nav", "ul", "ol", "figure", "aside", "section", "footer"}
+BLOCK = {"blockquote", "table", "ul", "ol", "figure"}
+BLOCK_LAW = {*LEVELS, "toc", "notes", "note", "sidenote", "footnote", "source-credit", "cross-heading"}
 
 
 def tag(el) -> str:
@@ -55,30 +57,31 @@ class Back:
     def inline(self, target, el) -> None:
         add_text(target, el.text)
         for c in el:
-            n, law = tag(c), c.get("data-law")
-            if law == "page":
+            n, k = tag(c), law(c)
+            if k == "page":
                 page = make("page", identifier=f"/us/{c.get('id')}" if (c.get("id") or "").startswith("stat/") else None)
-                page.text = c.get("data-page")
+                page.text = c.get("label")
                 target.append(page)
-            elif law == "op":
+            elif k == "op":
                 self.op(target, c)
-            elif law == "verb":
-                self.wrap(target, c, make("amendingAction", type=c.get("data-op")))
-            elif law == "footnote-ref":
+            elif k == "verb":
+                self.wrap(target, c, make("amendingAction", type=c.get("type")))
+            elif is_note_mark(c):
                 self.wrap(target, c, make("ref", **{"class": "footnoteRef", "idref": c.get("href")[1:]}))
-            elif n in ("a", "span") and law in ("old", "new", "at"):
+            elif k in OPERAND:
+                # A provision or words the instruction names; USLM marks the quotation alone.
+                for x in c.iterchildren(H + "a"):
+                    x.attrib.pop("href", None)
                 self.inline(target, c)
-            elif n == "a":
+            elif n == "a" and c.get("href"):
                 h = self.href(c.get("href"))
                 self.wrap(target, c, make("ref", href=h + "/etseq" if c.get("data-extent") == "et-seq" else h))
             elif n == "time":
                 self.wrap(target, c, make("date", date=c.get("datetime")))
-            elif n == "cite":
-                self.wrap(target, c, make("shortTitle"))
-            elif law == "sc":
+            elif k == "sc":
                 self.wrap(target, c, make("inline", **{"class": "smallCaps"}))
-            elif n == "span" and law in SPAN:
-                self.wrap(target, c, make(SPAN[law]))
+            elif k in LAW:
+                self.wrap(target, c, make(LAW[k]))
             elif n in INLINE:
                 self.wrap(target, c, make(INLINE[n]))
             elif n == "br":
@@ -93,7 +96,7 @@ class Back:
 
     def op(self, target, c) -> None:
         """The verbs of an operation, marked again as `amendingAction`."""
-        kind = c.get("data-op")
+        kind = c.get("type")
         first = re.match(r"\w+(?: out)?", c.text or "")
         if first and kind in VERB:
             verb = make("amendingAction", type=VERB[kind])
@@ -121,20 +124,20 @@ class Back:
             target.append(x)
 
     def level(self, sec):
-        kind = sec.get("data-law")
+        kind = law(sec)
         el = make(KIND.get(kind, kind), identifier=f"{self.doc}/{sec.get('id')}" if sec.get("id") else None,
-                  status=sec.get("data-status"))
+                  status=sec.get("status"))
         kids = list(sec)
         i = 0
         heads = []
-        while i < len(kids) and (kids[i].get("data-law") == "num" or re.fullmatch(r"h\d", tag(kids[i]))):
+        while i < len(kids) and (law(kids[i]) == "num" or is_heading(kids[i])):
             heads.append(kids[i])
             i += 1
         for h in heads:
-            if h.get("data-law") == "num":
+            if law(h) == "num":
                 el.append(self.num(h))
                 continue
-            inner = next((c for c in h if c.get("data-law") == "num" and c.getprevious() is None and not h.text), None)
+            inner = next((c for c in h if law(c) == "num" and c.getprevious() is None and not h.text), None)
             if inner is not None:
                 el.append(self.num(inner))
             heading = make("heading")
@@ -155,14 +158,14 @@ class Back:
 
     def body(self, el, kids: list) -> None:
         """Text blocks between levels, named by where they stand."""
-        at = [i for i, k in enumerate(kids) if k.tag == H + "section" and k.get("data-law") in LEVELS]
+        at = [i for i, k in enumerate(kids) if law(k) in LEVELS]
         run: list = []
 
         def flush(where: int) -> None:
             if not run:
                 return
             n = "content" if not at else "chapeau" if where <= at[0] else "continuation"
-            notes = [r for r in run if tag(r) == "aside" and r.get("data-law") == "sidenote"]
+            notes = [r for r in run if law(r) == "sidenote"]
             if len(notes) == len(run):
                 for r in run:
                     el.append(self.aside(r))
@@ -173,16 +176,15 @@ class Back:
             run.clear()
 
         for i, k in enumerate(kids):
-            law = k.get("data-law")
             if i in at:
                 flush(i)
                 el.append(self.level(k))
-            elif tag(k) == "footer" and law == "source-credit":
+            elif law(k) == "source-credit":
                 flush(i)
                 credit = make("sourceCredit")
                 self.blocks(credit, list(k))
                 el.append(credit)
-            elif tag(k) == "aside" and law == "notes":
+            elif law(k) == "notes":
                 flush(i)
                 el.append(self.notes(k))
             else:
@@ -192,33 +194,43 @@ class Back:
     def blocks(self, box, run: list) -> None:
         """`p` elements and blocks as mixed content; `data-cont` rejoins a split sentence."""
         starts = [r for r in run if tag(r) == "p" and "data-cont" not in r.attrib]
-        many = len(starts) > 1 or any(r.get("data-law") for r in starts)
+        many = len(starts) > 1 or any(law(r) == "cross-heading" for r in run)
         cur = box
         for r in run:
-            n, law = tag(r), r.get("data-law")
+            n, k = tag(r), law(r)
             if n == "p":
                 if "data-cont" in r.attrib:
                     self.inline(cur, r)
-                elif many or law:
-                    cur = make("crossHeading" if law == "cross-heading" else "p")
+                elif many:
+                    cur = make("p")
                     self.inline(cur, r)
                     box.append(cur)
                 else:
                     cur = box
                     self.inline(box, r)
+            elif k == "cross-heading":
+                cur = make("crossHeading")
+                self.inline(cur, r)
+                box.append(cur)
+            elif k == "signature":
+                cur = make("p")
+                self.inline(cur, r)
+                box.append(cur)
+            elif k == "new":
+                self.blocks(cur, list(r))
             elif n == "blockquote":
                 q = make("quotedContent", origin=r.get("cite"))
                 self.body_of_quote(q, list(r))
                 cur.append(q)
-            elif n == "aside" and law in ("sidenote", "footnote"):
+            elif k in ("sidenote", "footnote"):
                 cur.append(self.aside(r))
-            elif n == "section" and law in LEVELS:
+            elif k in LEVELS:
                 box.append(self.level(r))
-            elif n == "aside" and law == "notes":
+            elif k == "notes":
                 box.append(self.notes(r))
-            elif law == "note":
+            elif k == "note":
                 box.append(self.note(r))
-            elif n == "nav":
+            elif k == "toc":
                 cur.append(self.toc(r))
             elif n == "table":
                 cur.append(self.table(r))
@@ -239,7 +251,7 @@ class Back:
     def body_of_quote(self, q, kids: list) -> None:
         run: list = []
         for k in kids:
-            if k.tag == H + "section" and k.get("data-law") in LEVELS:
+            if law(k) in LEVELS:
                 self.blocks(q, run)
                 run = []
                 q.append(self.level(k))
@@ -248,7 +260,7 @@ class Back:
         self.blocks(q, run)
 
     def aside(self, r):
-        a = make(r.get("data-law"), id=r.get("id"))
+        a = make(law(r), id=r.get("id"))
         for p in r:
             if tag(p) == "p":
                 x = make("p")
@@ -261,14 +273,14 @@ class Back:
     def notes(self, r):
         box = make("notes", type="uscNote")
         for n in r:
-            box.append(self.note(n)) if n.get("data-law") == "note" else self.blocks(box, [n])
+            box.append(self.note(n)) if law(n) == "note" else self.blocks(box, [n])
         return box
 
     def note(self, r):
-        topic = r.get("data-topic")
+        topic = r.get("topic")
         n = make("note", topic=re.sub(r"-(\w)", lambda m: m[1].upper(), topic) if topic else None)
         kids = list(r)
-        if kids and re.fullmatch(r"h\d", tag(kids[0])):
+        if kids and is_heading(kids[0]):
             h = make("heading")
             self.inline(h, kids.pop(0))
             n.append(h)
@@ -285,28 +297,65 @@ class Back:
 
     def toc(self, r):
         t = make("toc")
-        for li in r.iter(H + "li"):
-            item = make("referenceItem")
-            num = next((c for c in li if c.get("data-law") == "num"), None)
-            d = make("designator")
-            d.text = "".join(num.itertext()) if num is not None else ""
-            label = make("label")
-            label.text = "".join(li.itertext())[len(d.text):].strip()
-            if num is not None:
-                item.append(d)
-            item.append(label)
-            for pg in li.iter(H + "span"):
-                if pg.get("data-law") == "page":
-                    holder = make("x")
-                    wrapper = etree.Element(H + "p")
-                    wrapper.append(etree.fromstring(etree.tostring(pg, with_tail=False)))
-                    self.inline(holder, wrapper)
-                    label.append(holder[0])
-            t.append(item)
+        for part in r:
+            if law(part) == "cross-heading":
+                h = make("heading")
+                self.inline(h, part)
+                t.append(h)
+            elif law(part) == "toc-head":
+                t.append(self.toc_head(part))
+            elif tag(part) == "ol":
+                self.entries(t, part)
         return t
 
+    def toc_head(self, part):
+        h = make("headingItem")
+        for n, cell in zip(("designator", "label") if len(part) > 1 else ("label",), part):
+            h.append(make(n))
+            self.inline(h[-1], cell)
+        for cell in part[2:]:
+            add_text(h[-1], " ")
+            self.inline(h[-1], cell)
+        return h
+
+    def entries(self, target, ol) -> None:
+        """An entry with others under it is a `groupItem`, and one with none a `referenceItem`."""
+        for li in ol:
+            under = next((c for c in li if tag(c) == "ol"), None)
+            item = make("groupItem" if under is not None else "referenceItem", role=li.get("data-kind"))
+            link = li[0]
+            num = link[0] if len(link) and law(link[0]) == "num" and not (link.text or "").strip() else None
+            if num is not None:
+                item.append(make("designator"))
+                self.inline(item[-1], num)
+            copy = etree.fromstring(etree.tostring(link, with_tail=False))
+            if num is not None:
+                copy.text = (copy[0].tail or "").lstrip()
+                copy.remove(copy[0])
+            label = make("label")
+            if link.get("href"):
+                copy.tag = H + "a"
+                holder = etree.Element(H + "span")
+                holder.append(copy)
+                copy = holder
+            self.inline(label, copy)
+            item.append(label)
+            for c in li:
+                if law(c) == "locator":
+                    item.append(make("target"))
+                    self.inline(item[-1], c)
+                elif law(c) == "page" or is_note_mark(c):
+                    holder = etree.Element(H + "span")
+                    holder.append(etree.fromstring(etree.tostring(c, with_tail=False)))
+                    self.inline(label, holder)
+                elif law(c) == "toc-head":
+                    item.append(self.toc_head(c))
+            if under is not None:
+                self.entries(item, under)
+            target.append(item)
+
     def table(self, r):
-        if r.get("data-law") == "columns":
+        if r.get("role") == "presentation":
             t = make("layout")
             for tr in r.iter(H + "tr"):
                 row = make("row")
@@ -332,32 +381,32 @@ class Back:
         return t
 
     def cell(self, cell, c) -> None:
-        if any(tag(x) in ("p", *BLOCK) for x in c):
+        if any(tag(x) in ("p", *BLOCK) or law(x) in BLOCK_LAW for x in c):
             self.blocks(cell, list(c))
         else:
             self.inline(cell, c)
 
 
 def convert(article) -> list:
-    """The levels of an `<article>`, each as a USLM 2 element."""
+    """The levels of a `<uslm-doc>`, each as a USLM 2 element."""
     copy = etree.fromstring(etree.tostring(article, with_tail=False))
-    back = Back(article.get("data-doc"))
-    return [back.level(s) for s in copy if s.tag == H + "section" and s.get("data-law") in LEVELS]
+    back = Back(article.get("path"))
+    return [back.level(s) for s in copy if law(s) in LEVELS]
 
 
 def document(article):
     """A whole law as `<pLaw>`, or the one level of an excerpt."""
     levels = convert(article)
-    m = re.match(r"/us/pl/(\d+)/(\w+)$", article.get("data-doc") or "")
+    m = re.match(r"/us/pl/(\d+)/(\w+)$", article.get("path") or "")
     if not m:
         if len(levels) == 1:
             return levels[0]
-        root = make("uscDoc", identifier=article.get("data-doc"))
+        root = make("uscDoc", identifier=article.get("path"))
         root.append(make("main"))
         root[0].extend(levels)
         return root
     copy = etree.fromstring(etree.tostring(article, with_tail=False))
-    back = Back(article.get("data-doc"))
+    back = Back(article.get("path"))
     root, meta, main = make("pLaw"), make("meta"), make("main")
     for n, v in (("congress", m[1]), ("docNumber", m[2])):
         meta.append(make(n))
@@ -368,12 +417,12 @@ def document(article):
              "approved": ("action", "actionDescription")}
     levels.reverse()
     for part in copy:
-        if tag(part) == "section" and part.get("data-law") in LEVELS:
+        if law(part) in LEVELS:
             main.append(levels.pop())
             continue
         for c in part if tag(part) in ("header", "footer") else [part]:
-            outer, inner = names.get(c.get("data-law") or "", (None, None))
-            if outer is None or tag(c) != "p":
+            outer, inner = names.get(law(c) or "", (None, None))
+            if outer is None:
                 back.blocks(main, [c])
                 continue
             el = make(outer)

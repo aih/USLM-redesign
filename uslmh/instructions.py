@@ -4,21 +4,23 @@ USLM marks `<amendingAction type="delete">striking</amendingAction>` and the
 quoted text beside it, and leaves out which text the verb governs and which
 provision it acts on. `annotate(article)` groups them:
 
-    <span data-law="op" data-op="replace" data-target="/us/usc/t42/s1395x/s/2">striking
-      “<q data-law="old">X</q>” each place it appears and inserting “<q data-law="new">Y</q>”</span>
+    <uslm-op type="replace" target="/us/usc/t42/s1395x/s/2" count="all">striking “<uslm-old><q>X</q></uslm-old>”
+      each place it appears and inserting “<uslm-new><q>Y</q></uslm-new>”</uslm-op>
 
 The target is the last provision the lead-ins above the instruction cite, with
 the designators they add. An operation whose target cannot be read that way
-has no `data-target`.
+has no `target`.
 """
 
 from __future__ import annotations
 
 import re
 
-from .ids import SMALL, designator
+from .ids import LEVELS, SMALL, designator
+from .names import H, U, law, uslm
 
-H = "{http://www.w3.org/1999/xhtml}"
+#: What an operand is, held on the `q`, `a` or words until every operation is read, then written as an element around it.
+ROLE = "role-in-operation"
 VERBS = {"delete": "strike", "insert": "insert", "add": "insert", "substitute": "insert",
          "redesignate": "redesignate", "repeal": "repeal", "amend": "amend"}
 LAW = re.compile(r"^/us/(?:usc/t[^/]+/s[^/]+|pl/\d+/\d+/(?:.*/)?s[^/]+|act/[^/]+/[^/]+/(?:.*/)?s[^/]+)(?:/.*)?$")
@@ -86,7 +88,7 @@ class Target:
         return "/".join([self.base, *(d for _, d in self.steps)]) + self.part
 
 
-def of_act(said: str, law: str) -> Target | None:
+def of_act(said: str, act: str) -> Target | None:
     """`Section 4007(b) of the Supplemental Appropriations Act, 2008 (Public Law 110–252`."""
     m = OF_ACT.match(said)
     if not m or re.search(r"\b(?:added|amended|redesignated|made|enacted) by\s+$", m["before"]):
@@ -97,7 +99,7 @@ def of_act(said: str, law: str) -> Target | None:
     while inner := INNER.search(before):
         outer += re.findall(r"\(([^)]+)\)", inner["nums"])
         before = before[: inner.start()]
-    return Target().cite("/".join([f"{law}/s{designator(m['num'])}", *steps, *outer]))
+    return Target().cite("/".join([f"{act}/s{designator(m['num'])}", *steps, *outer]))
 
 
 def annotate(article) -> dict:
@@ -108,16 +110,29 @@ def annotate(article) -> dict:
         for el in list(sec):
             if el.tag == H + "p":
                 here = paragraph(el, here, counts)
-            elif el.tag in (H + "h2", H + "h3", H + "h4", H + "h5", H + "h6", H + "aside", H + "blockquote"):
-                continue
-            elif el.tag == H + "section":
+            elif law(el) in LEVELS:
                 visit(el, here)
-    for sec in article.iter(H + "section"):
-        parent = sec.getparent()
-        if sec.get("data-law") == "section" and not any(a.tag in (H + "blockquote", H + "aside")
-                                                        for a in sec.iterancestors()) and parent is not None:
+    for sec in list(article.iter(U + "section")):
+        if not any(a.tag == H + "blockquote" or law(a) in APART for a in sec.iterancestors()):
             visit(sec, Target())
+    operands(article)
     return counts
+
+
+APART = {"sidenote", "footnote", "note", "notes"}
+
+
+def operands(article) -> None:
+    """Write `<uslm-old>`, `<uslm-new>`, `<uslm-at>` and `<uslm-through>` around what each operation acts on."""
+    for el in [e for e in article.iter() if isinstance(e.tag, str) and e.get(ROLE)]:
+        role = el.attrib.pop(ROLE)
+        if el.tag == H + "span":
+            el.tag = U + role
+            continue
+        box = uslm(role)
+        el.addprevious(box)
+        box.tail, el.tail = el.tail, None
+        box.append(el)
 
 
 def pieces(p):
@@ -129,13 +144,13 @@ def pieces(p):
 
 
 def paragraph(p, target: Target, counts: dict) -> Target:
-    verbs = [c for c in p if c.get("data-law") == "verb"]
+    verbs = [c for c in p if law(c) == "verb"]
     # What the paragraph cites before its first verb, or all of it, narrows the target.
     seq = pieces(p)
     segments: list = []  # (verb element or None, following pieces)
     current: tuple = (None, [])
     for x in seq:
-        if not isinstance(x, str) and x.get("data-law") == "verb":
+        if not isinstance(x, str) and law(x) == "verb":
             segments.append(current)
             current = (x, [])
         else:
@@ -172,7 +187,7 @@ def paragraph(p, target: Target, counts: dict) -> Target:
     lead = target
     ops: list = []
     for verb, rest in segments[1:]:
-        op = VERBS.get(verb.get("data-op") or "", "amend")
+        op = VERBS.get(verb.get("type") or "", "amend")
         if op == "amend":
             text = "".join(x if isinstance(x, str) else "" for x in rest)
             restates = "to read as follows" in text
@@ -199,7 +214,7 @@ def narrow_before(t: Target, p, verb) -> Target:
     """`, in paragraph (2), by striking`: designators between the last operation and this verb."""
     prev = verb.getprevious()
     text = (prev.tail if prev is not None else p.text) or ""
-    if prev is not None and prev.get("data-law") == "op":
+    if prev is not None and law(prev) == "op":
         text = re.sub(r"^.*?[;,]", "", text)
         return t.pins(text) if t.base and re.search(r"\bin\b", text) else t
     return t
@@ -207,7 +222,7 @@ def narrow_before(t: Target, p, verb) -> Target:
 
 def group(p, op, target: Target, counts: dict) -> None:
     verb, kind, rest = op[0], op[1], op[2]
-    box = p.makeelement(H + "span", {"data-law": "op", "data-op": kind})
+    box = uslm("op", type=kind)
     index = p.index(verb)
     # The operation runs to its last operand, and on through a phrase that places it.
     last = verb
@@ -233,19 +248,19 @@ def group(p, op, target: Target, counts: dict) -> None:
     quotes = []
     for m in members[1:]:
         extra = prev.tail or ""
-        if m.get("data-law") == "verb":
+        if law(m) == "verb":
             extra += m.text or ""
         if len(box):
-            box[-1].tail = (box[-1].tail or "") + extra if prev is verb or prev.get("data-law") == "verb" else extra
+            box[-1].tail = (box[-1].tail or "") + extra if prev is verb or law(prev) == "verb" else extra
         else:
             box.text = (box.text or "") + extra
-        if m.get("data-law") != "verb":
+        if law(m) != "verb":
             box.append(m)
             if m.tag == H + "q":
                 quotes.append(m)
         prev = m
     if len(box):
-        box[-1].tail = ((box[-1].tail or "") if prev.get("data-law") == "verb" else "") + keep
+        box[-1].tail = ((box[-1].tail or "") if law(prev) == "verb" else "") + keep
     else:
         box.text = (box.text or "") + keep
     if verb.getparent() is p:
@@ -257,30 +272,30 @@ def group(p, op, target: Target, counts: dict) -> None:
 
     text = "".join(box.itertext())
     block = p.getnext()
-    while block is not None and block.tag == H + "aside":
+    while block is not None and law(block) in APART:
         block = block.getnext()
     has_block = block is not None and block.tag == H + "blockquote" and not re.search(r"\w", box.tail or "")
     label(kind, box, quotes, text)
     if has_block and kind in ("insert", "replace", "restate"):
-        block.set("data-law", "new")
+        block.set(ROLE, "new")
     m = COUNT.search(text)
     if m:
-        box.set("data-count", ORDINAL.get((m[1] or "").lower(), "all"))
-    if kind == "insert" and "data-pos" not in box.attrib:
+        box.set("count", ORDINAL.get((m[1] or "").lower(), "all"))
+    if kind == "insert" and "pos" not in box.attrib:
         if re.search(r"\bbefore the (?:final |last )?(?:period|semicolon|comma|colon|dash)\b", text):
-            box.set("data-pos", "before-end")
+            box.set("pos", "before-end")
         elif re.search(r"\bat the end\b(?! of)", text):
-            box.set("data-pos", "end")
+            box.set("pos", "end")
         elif re.search(r"\bat the beginning\b", text):
-            box.set("data-pos", "start")
-    if kind in ("strike", "replace") and "all that follows" in text and len([q for q in quotes if q.get("data-law") == "through"]) == 0:
-        box.set("data-extent", "to-end")
-    target = provisions(kind, box, target, bool(quotes) and quotes[0].get("data-law") == "old")
+            box.set("pos", "start")
+    if kind in ("strike", "replace") and "all that follows" in text and len([q for q in quotes if q.get(ROLE) == "through"]) == 0:
+        box.set("extent", "to-end")
+    target = provisions(kind, box, target, bool(quotes) and quotes[0].get(ROLE) == "old")
     described(kind, box, has_block)
     path = target.path()
     counts["operations"] += 1
     if path:
-        box.set("data-target", path)
+        box.set("target", path)
         counts["with a target"] += 1
     counts["with text to strike or insert"] += bool(quotes) or has_block
 
@@ -303,7 +318,7 @@ def provisions(kind: str, box, target: Target, quoted: bool) -> Target:
     if kind == "insert":
         m = re.match(rf"\w+ (?:immediately )?(?P<pos>after|before) (?=(?P<what>{NAMED.pattern}))", text)
         if m:
-            box.set("data-pos", m["pos"])
+            box.set("pos", m["pos"])
             link(box, [(m.end(), m.end() + len(m["what"]), "at")], target)
         return target
     if quoted:
@@ -329,7 +344,7 @@ def link(box, spans: list, target: Target) -> None:
             last.tail = (last.tail or "") + s
 
     place = 0
-    for start, end, law in spans:
+    for start, end, role in spans:
         put(text[at:start])
         phrase = text[start:end]
         rank = RANK[NAMED.match(phrase)["kind"]]
@@ -338,7 +353,7 @@ def link(box, spans: list, target: Target) -> None:
         begin = 0
         i = 0
         while i < len(nums):
-            a = box.makeelement(H + "a", {"data-law": law})
+            a = box.makeelement(H + "a", {ROLE: role})
             one = Target(target.base, tuple(s for s in target.steps if s[0] is None or RANK[s[0]] < rank))
             href = lambda d: "/".join([one.base, *(x for _, x in one.steps), d])  # noqa: E731
             a.set("href", href(nums[i][1]))
@@ -367,14 +382,14 @@ NEW = re.compile(r"(?:(?:inserting|adding|substituting)(?: in lieu thereof| in i
 
 def described(kind: str, box, has_block: bool) -> None:
     """Operands the instruction names and does not quote: `the period at the end`, `a semicolon`."""
-    have = {x.get("data-law") for x in box.iter(H + "q", H + "a")}
+    have = {x.get(ROLE) for x in box.iter(H + "q", H + "a")}
     want = []
     if kind in ("strike", "replace", "redesignate") and "old" not in have:
         want.append(("old", OLD))
     if (kind in ("insert", "replace") and "new" not in have and not has_block) or \
             (kind == "redesignate" and "new" not in have):
         want.append(("new", NEW))
-    for law, rx in want:
+    for role, rx in want:
         for node in [box, *box]:
             s = (node.text if node is box else node.tail) or ""
             m = rx.search(s)
@@ -383,11 +398,11 @@ def described(kind: str, box, has_block: bool) -> None:
             what = m["what"].rstrip(" ,")
             if not re.search(r"\w", what) or re.fullmatch(r"(?:the )?following.*", what, re.I | re.S):
                 continue
-            span = box.makeelement(H + "span", {"data-law": law})
+            span = box.makeelement(H + "span", {ROLE: role})
             span.text = what
             mark = re.match(r"(?:the|a)(?: \w+)? (period|semicolon|comma|colon|dash)\b", what)
             if mark:
-                span.set("data-text", MARKS[mark[1]])
+                span.set("text", MARKS[mark[1]])
             start = m.start("what")
             span.tail = s[start + len(what):]
             if node is box:
@@ -409,16 +424,16 @@ def label(kind: str, box, quotes: list, text: str) -> None:
         w = word[1].lower() if word else ""
         if w in ("after", "following", "before", "preceding") and kind in ("insert", "strike", "replace") \
                 and "the following" not in lead:
-            q.set("data-law", "at")
-            box.set("data-pos", "after" if w in ("after", "following") else "before")
+            q.set(ROLE, "at")
+            box.set("pos", "after" if w in ("after", "following") else "before")
         elif w == "through":
-            q.set("data-law", "through")
+            q.set(ROLE, "through")
         elif w.startswith("strik"):
-            q.set("data-law", "old")
+            q.set(ROLE, "old")
         elif w.startswith("insert") or w == "adding":
-            q.set("data-law", "new")
+            q.set(ROLE, "new")
         else:
-            q.set("data-law", quotes[i - 1].get("data-law") if i else {"strike": "old", "replace": "old"}.get(kind, "new"))
+            q.set(ROLE, quotes[i - 1].get(ROLE) if i else {"strike": "old", "replace": "old"}.get(kind, "new"))
 
 
 def unwrap(el) -> None:

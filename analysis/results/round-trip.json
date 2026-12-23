@@ -3,16 +3,17 @@
  "statutes-scanned": {
   "counts": {
    "uslm bytes": 134059504,
-   "xhtml bytes": 110373145,
+   "xhtml bytes": 106130840,
    "sections": 42152,
-   "same": 41571
+   "same": 41573
   },
   "differ": {
    "levels": 259,
-   "quotes": 237,
+   "quotes": 227,
    "pages": 88,
-   "sidenotes": 15,
+   "sidenotes": 11,
    "refs": 11,
+   "contents": 11,
    "notes": 3
   },
   "unknown": {
@@ -113,25 +114,24 @@
   "invalid": [
    [
     "/us/pl/3/I",
-    "Element p failed to validate attributes"
+    "Did not expect element uslm-section there"
    ]
   ]
  },
  "statutes-converted": {
   "counts": {
    "uslm bytes": 98799953,
-   "xhtml bytes": 60672795,
+   "xhtml bytes": 57901191,
    "sections": 14745,
-   "same": 14626
+   "same": 14640
   },
   "differ": {
    "pages": 68,
    "quotes": 25,
-   "refs": 17,
-   "verbs": 6,
    "levels": 5,
-   "footnotes": 1,
-   "sidenotes": 1
+   "verbs": 4,
+   "refs": 3,
+   "contents": 1
   },
   "unknown": {
    "continuation": 27
@@ -139,7 +139,7 @@
   "operations": {
    "operations": 24648,
    "with text to strike or insert": 21859,
-   "with a target": 15088
+   "with a target": 15087
   },
   "problems": {
    "operation without new": 167,
@@ -184,12 +184,6 @@
     ]
    ],
    [
-    "/us/pl/111/281 #2289",
-    [
-     "refs"
-    ]
-   ],
-   [
     "/us/pl/111/281 #2321",
     [
      "pages"
@@ -203,6 +197,12 @@
    ],
    [
     "/us/pl/111/383 #4001",
+    [
+     "pages"
+    ]
+   ],
+   [
+    "/us/pl/111/383 #4009",
     [
      "pages"
     ]
@@ -225,7 +225,7 @@
  "code-uslm1": {
   "counts": {
    "uslm bytes": 225407388,
-   "xhtml bytes": 170473822,
+   "xhtml bytes": 164654763,
    "sections": 15908,
    "same": 15764
   },
@@ -324,7 +324,7 @@
  "code-uslm2": {
   "counts": {
    "uslm bytes": 52008596,
-   "xhtml bytes": 36166636,
+   "xhtml bytes": 34678762,
    "sections": 6417,
    "same": 6398
   },

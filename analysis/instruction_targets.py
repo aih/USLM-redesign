@@ -25,8 +25,8 @@ sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).resolve().parent.
 from corpus import CODE_V1, CONVERTED, ROOT  # noqa: E402
 from round_trip import documents  # noqa: E402
 from uslmh import from_uslm, ids, instructions  # noqa: E402
+from uslmh.names import U  # noqa: E402
 
-H = "{http://www.w3.org/1999/xhtml}"
 TITLES = {f"/us/usc/t{int(t)}" for t in CODE_V1}
 HUGE = etree.XMLParser(huge_tree=True)
 
@@ -43,16 +43,16 @@ def operations(volume: int) -> tuple[list, list, set]:
         for sec in from_uslm.sections(law):
             art, _ = from_uslm.convert(sec, doc)
             instructions.annotate(art)
-            num = next((n.text or "" for n in art.iter(H + "span") if n.get("data-law") == "num"), "")
+            num = next((n.text or "" for n in art.iter(U + "num")), "")
             sections.add(f"{doc}/s{ids.designator(num) or 1}")
-            for op in art.iter(H + "span"):
-                target = op.get("data-target")
-                if op.get("data-law") == "op" and target and target.startswith("/us/pl/"):
+            for op in art.iter(U + "op"):
+                target = op.get("target")
+                if target and target.startswith("/us/pl/"):
                     acts.append("/".join(target.split(":")[0].split("/")[:6]))
-                if op.get("data-law") != "op" or not target or "/".join(target.split("/")[:4]) not in TITLES:
+                if not target or "/".join(target.split("/")[:4]) not in TITLES:
                     continue
-                new = "".join("".join(q.itertext()) for q in op.iter(H + "q") if q.get("data-law") == "new")
-                out.append((doc, op.get("data-op"), target, squash(new)))
+                new = "".join("".join(q.itertext()) for q in op.iter(U + "new"))
+                out.append((doc, op.get("type"), target, squash(new)))
     return out, acts, sections
 
 

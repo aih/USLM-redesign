@@ -2,39 +2,39 @@
 @import "base.css";
 
 main { max-width: 52rem; }
-article { padding-right: 11rem; }
-h1, [data-law="title"] > h2, [data-law="division"] > h2, [data-law="subtitle"] > :is(h2, h3), [data-law="chapter"] > :is(h2, h3, h4) { text-align: center; }
-[data-law="section"] > :is(h2, h3, h4, h5, h6) { font-weight: 700; }
-[data-law="number"] { text-align: center; font-weight: 700; }
-[data-law="long-title"] { text-align: center; margin: 0 2rem 1.2em; }
-[data-law="enacting"], [data-law="resolving"] { text-indent: 1.6em; }
-[data-law="approved"] { margin-top: 2em; color: var(--ink); }
+uslm-doc { padding-right: 11rem; }
+h1, uslm-title > h2, uslm-division > h2, uslm-subtitle > :is(h2, h3), uslm-chapter > :is(h2, h3, h4) { text-align: center; }
+uslm-section > :is(h2, h3, h4, h5, h6) { font-weight: 700; }
+uslm-number { text-align: center; font-weight: 700; }
+uslm-long-title { text-align: center; margin: 0 2rem 1.2em; }
+uslm-enacting, uslm-resolving { text-indent: 1.6em; }
+uslm-approved { margin-top: 2em; color: var(--ink); }
 
 /* The heading of a subsection or below runs in before its text, in small capitals. */
-:is([data-law="subsection"], [data-law="paragraph"], [data-law="subparagraph"], [data-law="clause"], [data-law="subclause"]) > :is(h2, h3, h4, h5, h6) { font-weight: 400; font-variant-caps: small-caps; }
-:is([data-law="subsection"], [data-law="paragraph"], [data-law="subparagraph"], [data-law="clause"], [data-law="subclause"]) > :is(h2, h3, h4, h5, h6) > [data-law="num"] { font-variant-caps: normal; }
-:is([data-law="subsection"], [data-law="paragraph"], [data-law="subparagraph"], [data-law="clause"], [data-law="subclause"]) > :is(h2, h3, h4, h5, h6) + [data-law="sidenote"] + p { display: inline; }
-[data-law="subsection"] { padding-left: 0; }
-[data-law="subsection"] > [data-law="paragraph"] { padding-left: calc(2 * var(--step)); }
-[data-law="subsection"] > :is([data-law="num"], h2, h3, h4, h5, h6) { margin-left: 1.6em; }
+:is(uslm-subsection, uslm-paragraph, uslm-subparagraph, uslm-clause, uslm-subclause) > :is(h2, h3, h4, h5, h6) { font-weight: 400; font-variant-caps: small-caps; }
+:is(uslm-subsection, uslm-paragraph, uslm-subparagraph, uslm-clause, uslm-subclause) > :is(h2, h3, h4, h5, h6) > uslm-num { font-variant-caps: normal; }
+:is(uslm-subsection, uslm-paragraph, uslm-subparagraph, uslm-clause, uslm-subclause) > :is(h2, h3, h4, h5, h6) + uslm-sidenote + p { display: inline; }
+uslm-subsection { padding-left: 0; }
+uslm-subsection > uslm-paragraph { padding-left: calc(2 * var(--step)); }
+uslm-subsection > :is(uslm-num, h2, h3, h4, h5, h6) { margin-left: 1.6em; }
 
 /* Marginal notes stand beside the text they gloss. */
-[data-law="sidenote"] {
+uslm-sidenote {
   float: right; clear: right; width: 9.5rem; margin: .2em -11rem .6em 0;
   font-size: .74em; line-height: 1.35; padding-left: 0;
 }
-[data-law="sidenote"] p { margin: 0; }
-[data-law="section"]:not(:has(> [data-law="num"], > h2, > h3, > h4)) > p:first-of-type { text-indent: 1.6em; }
+uslm-sidenote p { margin: 0; }
+uslm-section:not(:has(> uslm-num, > h2, > h3, > h4)) > p:first-of-type { text-indent: 1.6em; }
 
 @media (max-width: 52rem) {
-  article { padding-right: 0; }
-  [data-law="sidenote"] { float: none; width: auto; margin: 0 0 .5em; font-style: italic; }
+  uslm-doc { padding-right: 0; }
+  uslm-sidenote { float: none; width: auto; margin: 0 0 .5em; font-style: italic; }
 }
 
-/* View of the operations of an amending law: add class "show-operations" to article. */
-.show-operations [data-law="old"] { text-decoration: line-through; background: #fbe3e3; color: #1b1b1b; }
-.show-operations [data-law="new"] { background: #dff3e2; color: #1b1b1b; }
-.show-operations [data-law="at"] { background: #e6ecfa; color: #1b1b1b; }
-.show-operations [data-law="op"][data-target]::after {
-  content: " → " attr(data-target); font: .68em/1 ui-monospace, monospace; color: var(--quiet);
+/* View of the operations of an amending law: add class "show-operations" to uslm-doc. */
+.show-operations uslm-old { text-decoration: line-through; background: #fbe3e3; color: #1b1b1b; }
+.show-operations uslm-new { background: #dff3e2; color: #1b1b1b; }
+.show-operations uslm-at { background: #e6ecfa; color: #1b1b1b; }
+.show-operations uslm-op[target]::after {
+  content: " → " attr(target); font: .68em/1 ui-monospace, monospace; color: var(--quiet);
 }

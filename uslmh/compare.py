@@ -4,7 +4,7 @@ One entry per level in document order: its kind, designator, heading, and text
 blocks by name; then the references with their targets, the terms, provisos,
 quotations, amending verbs, dates, footnotes, marginal notes, page markers, the
 source credit, the notes, and the cells of its tables. Whitespace is dropped and dashes in
-references are read as hyphens. Tables of contents are compared by their words.
+references are read as hyphens. Tables of contents are compared by the words of their entries.
 """
 
 from __future__ import annotations
@@ -38,17 +38,27 @@ def words(el, skip: set = frozenset()) -> str:
     return "".join(out)
 
 
+def all_words(el) -> str:
+    """The words of a table of contents, without the notes and page marks set in it."""
+    return (el.text or "") + "".join(
+        ("" if not isinstance(c.tag, str) or name(c) in ("footnote", "note", "sidenote", "page") or
+         "footnoteRef" in (c.get("class") or "") else all_words(c)) + (c.tail or "") for c in el)
+
+
 def text(el) -> str:
     return squash(words(el, APART | set(KIND)))
 
 
 def signature(el) -> dict:
     out: dict = {k: [] for k in ("levels", "refs", "terms", "provisos", "quotes", "verbs", "dates", "footnotes",
-                                 "sidenotes", "pages", "credit", "notes", "cells")}
+                                 "sidenotes", "pages", "credit", "notes", "cells", "contents")}
     for e in el.iter():
         if not isinstance(e.tag, str):
             continue
         n = name(e)
+        if n in ("toc", "index"):
+            out["contents"].append(squash(all_words(e)))
+        in_toc = any(name(a) in ("toc", "index") for a in e.iterancestors())
         in_notes = any(name(a) in ("notes", *NOTES) for a in e.iterancestors())
         if n in KIND:
             row = [KIND[n]]
@@ -63,7 +73,7 @@ def signature(el) -> dict:
                     else:
                         blocks.append((m, text(c)))
             out["levels"].append((*row, *blocks))
-        elif n in ("ref", "a") and e.get("href") and text(e):
+        elif n in ("ref", "a") and e.get("href") and text(e) and not in_toc:
             out["refs"].append((text(e), re.sub(r"[\u2010-\u2015]", "-", e.get("href")).strip()))
         elif n == "term" and text(e):
             out["terms"].append(text(e))
