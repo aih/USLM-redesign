@@ -1,0 +1,932 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  USLM-H 0.1: United States legislative markup in XHTML.
+  RELAX NG, compact syntax. docs/spec.md describes what each pattern is for.
+  Rules a grammar cannot state (unique ids, ids that extend their parent's,
+  links that reach something) are in uslmh/check.py.
+-->
+<grammar ns="http://www.w3.org/1999/xhtml" xmlns:m="http://www.w3.org/1998/Math/MathML" xmlns="http://relaxng.org/ns/structure/1.0" datatypeLibrary="http://www.w3.org/2001/XMLSchema-datatypes">
+  <start>
+    <choice>
+      <ref name="page"/>
+      <ref name="article"/>
+    </choice>
+  </start>
+  <define name="page">
+    <element name="html">
+      <optional>
+        <attribute name="lang"/>
+      </optional>
+      <element name="head">
+        <interleave>
+          <element name="title">
+            <text/>
+          </element>
+          <zeroOrMore>
+            <element name="meta">
+              <ref name="any-attributes"/>
+            </element>
+          </zeroOrMore>
+          <zeroOrMore>
+            <element name="link">
+              <ref name="any-attributes"/>
+            </element>
+          </zeroOrMore>
+        </interleave>
+      </element>
+      <element name="body">
+        <element name="main">
+          <ref name="article"/>
+        </element>
+      </element>
+    </element>
+  </define>
+  <!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - documents -->
+  <define name="article">
+    <element name="article">
+      <attribute name="data-law">
+        <choice>
+          <value>act</value>
+          <value>code</value>
+          <value>resolution</value>
+          <value>bill</value>
+          <value>compilation</value>
+          <value>presidential-document</value>
+        </choice>
+      </attribute>
+      <attribute name="data-doc">
+        <ref name="path"/>
+      </attribute>
+      <ref name="display"/>
+      <optional>
+        <element name="h1">
+          <ref name="inline"/>
+        </element>
+      </optional>
+      <optional>
+        <element name="header">
+          <ref name="display"/>
+          <zeroOrMore>
+            <choice>
+              <ref name="front"/>
+              <ref name="aside"/>
+            </choice>
+          </zeroOrMore>
+        </element>
+      </optional>
+      <zeroOrMore>
+        <choice>
+          <ref name="level"/>
+          <ref name="block"/>
+        </choice>
+      </zeroOrMore>
+      <optional>
+        <element name="footer">
+          <ref name="display"/>
+          <zeroOrMore>
+            <choice>
+              <ref name="back"/>
+              <ref name="block"/>
+            </choice>
+          </zeroOrMore>
+        </element>
+      </optional>
+    </element>
+  </define>
+  <define name="front">
+    <element name="p">
+      <attribute name="data-law">
+        <choice>
+          <value>long-title</value>
+          <value>enacting</value>
+          <value>resolving</value>
+          <value>number</value>
+        </choice>
+      </attribute>
+      <ref name="display"/>
+      <ref name="inline"/>
+    </element>
+  </define>
+  <define name="back">
+    <element name="p">
+      <attribute name="data-law">
+        <choice>
+          <value>approved</value>
+          <value>signature</value>
+        </choice>
+      </attribute>
+      <optional>
+        <ref name="continued"/>
+      </optional>
+      <ref name="display"/>
+      <ref name="inline"/>
+    </element>
+  </define>
+  <!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - levels -->
+  <define name="level">
+    <element name="section">
+      <attribute name="data-law">
+        <ref name="level-kind"/>
+      </attribute>
+      <optional>
+        <attribute name="id">
+          <ref name="provision"/>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="data-through">
+          <ref name="provision"/>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="data-status">
+          <choice>
+            <value>repealed</value>
+            <value>omitted</value>
+            <value>transferred</value>
+            <value>renumbered</value>
+            <value>reserved</value>
+            <value>expired</value>
+            <value>terminated</value>
+          </choice>
+        </attribute>
+      </optional>
+      <ref name="display"/>
+      <optional>
+        <choice>
+          <group>
+            <ref name="num"/>
+            <optional>
+              <ref name="heading"/>
+            </optional>
+          </group>
+          <group>
+            <ref name="heading"/>
+            <optional>
+              <ref name="num"/>
+            </optional>
+          </group>
+        </choice>
+      </optional>
+      <zeroOrMore>
+        <choice>
+          <ref name="level"/>
+          <ref name="block"/>
+          <ref name="credit"/>
+          <ref name="notes"/>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+  <define name="level-kind">
+    <choice>
+      <value>division</value>
+      <value>subdivision</value>
+      <value>title</value>
+      <value>subtitle</value>
+      <value>chapter</value>
+      <value>subchapter</value>
+      <value>part</value>
+      <value>subpart</value>
+      <value>article</value>
+      <value>subarticle</value>
+      <value>rule</value>
+      <value>plan</value>
+      <value>appropriation</value>
+      <value>section</value>
+      <value>subsection</value>
+      <value>paragraph</value>
+      <value>subparagraph</value>
+      <value>clause</value>
+      <value>subclause</value>
+      <value>item</value>
+      <value>subitem</value>
+      <value>subsubitem</value>
+      <value>level</value>
+    </choice>
+  </define>
+  <define name="num">
+    <element name="span">
+      <attribute name="data-law">
+        <value>num</value>
+      </attribute>
+      <ref name="display"/>
+      <ref name="inline"/>
+    </element>
+  </define>
+  <define name="heading">
+    <choice>
+      <element name="h2">
+        <ref name="display"/>
+        <ref name="inline"/>
+      </element>
+      <element name="h3">
+        <ref name="display"/>
+        <ref name="inline"/>
+      </element>
+      <element name="h4">
+        <ref name="display"/>
+        <ref name="inline"/>
+      </element>
+      <element name="h5">
+        <ref name="display"/>
+        <ref name="inline"/>
+      </element>
+      <element name="h6">
+        <ref name="display"/>
+        <ref name="inline"/>
+      </element>
+    </choice>
+  </define>
+  <!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - blocks -->
+  <define name="block">
+    <choice>
+      <ref name="p"/>
+      <ref name="cross-heading"/>
+      <ref name="quotation"/>
+      <ref name="table"/>
+      <ref name="contents"/>
+      <ref name="bullets"/>
+      <ref name="figure"/>
+      <ref name="aside"/>
+    </choice>
+  </define>
+  <define name="p">
+    <element name="p">
+      <optional>
+        <ref name="continued"/>
+      </optional>
+      <optional>
+        <attribute name="id">
+          <ref name="part"/>
+        </attribute>
+      </optional>
+      <ref name="display"/>
+      <ref name="inline"/>
+    </element>
+  </define>
+  <define name="continued">
+    <attribute name="data-cont">
+      <value/>
+    </attribute>
+  </define>
+  <define name="cross-heading">
+    <element name="p">
+      <attribute name="data-law">
+        <value>cross-heading</value>
+      </attribute>
+      <optional>
+        <ref name="continued"/>
+      </optional>
+      <ref name="display"/>
+      <ref name="inline"/>
+    </element>
+  </define>
+  <define name="quotation">
+    <element name="blockquote">
+      <optional>
+        <attribute name="data-law">
+          <choice>
+            <value>new</value>
+            <value>old</value>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="cite">
+          <ref name="path"/>
+        </attribute>
+      </optional>
+      <ref name="display"/>
+      <zeroOrMore>
+        <choice>
+          <ref name="level"/>
+          <ref name="block"/>
+          <ref name="notes"/>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+  <define name="table">
+    <element name="table">
+      <optional>
+        <attribute name="data-law">
+          <value>columns</value>
+        </attribute>
+      </optional>
+      <ref name="display"/>
+      <optional>
+        <element name="caption">
+          <ref name="display"/>
+          <ref name="inline"/>
+        </element>
+      </optional>
+      <optional>
+        <element name="thead">
+          <ref name="display"/>
+          <zeroOrMore>
+            <ref name="row"/>
+          </zeroOrMore>
+        </element>
+      </optional>
+      <zeroOrMore>
+        <element name="tbody">
+          <ref name="display"/>
+          <zeroOrMore>
+            <ref name="row"/>
+          </zeroOrMore>
+        </element>
+      </zeroOrMore>
+      <optional>
+        <element name="tfoot">
+          <ref name="display"/>
+          <zeroOrMore>
+            <ref name="row"/>
+          </zeroOrMore>
+        </element>
+      </optional>
+    </element>
+  </define>
+  <define name="row">
+    <element name="tr">
+      <ref name="display"/>
+      <zeroOrMore>
+        <choice>
+          <element name="th">
+            <ref name="cell"/>
+          </element>
+          <element name="td">
+            <ref name="cell"/>
+          </element>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+  <define name="cell">
+    <optional>
+      <attribute name="colspan">
+        <data type="positiveInteger"/>
+      </attribute>
+    </optional>
+    <optional>
+      <attribute name="rowspan">
+        <data type="nonNegativeInteger"/>
+      </attribute>
+    </optional>
+    <ref name="display"/>
+    <ref name="flow"/>
+  </define>
+  <define name="contents">
+    <element name="nav">
+      <attribute name="data-law">
+        <value>contents</value>
+      </attribute>
+      <ref name="display"/>
+      <optional>
+        <ref name="cross-heading"/>
+      </optional>
+      <element name="ol">
+        <ref name="display"/>
+        <zeroOrMore>
+          <element name="li">
+            <optional>
+              <attribute name="data-level">
+                <ref name="level-kind"/>
+              </attribute>
+            </optional>
+            <ref name="display"/>
+            <ref name="inline"/>
+          </element>
+        </zeroOrMore>
+      </element>
+    </element>
+  </define>
+  <define name="bullets">
+    <element name="ul">
+      <ref name="display"/>
+      <zeroOrMore>
+        <element name="li">
+          <ref name="display"/>
+          <ref name="flow"/>
+        </element>
+      </zeroOrMore>
+    </element>
+  </define>
+  <define name="figure">
+    <element name="figure">
+      <ref name="display"/>
+      <optional>
+        <element name="img">
+          <attribute name="src"/>
+          <attribute name="alt"/>
+          <ref name="display"/>
+        </element>
+      </optional>
+      <optional>
+        <element name="figcaption">
+          <ref name="display"/>
+          <ref name="inline"/>
+        </element>
+      </optional>
+    </element>
+  </define>
+  <define name="aside">
+    <choice>
+      <ref name="sidenote"/>
+      <ref name="footnote"/>
+      <ref name="note"/>
+    </choice>
+  </define>
+  <define name="sidenote">
+    <element name="aside">
+      <attribute name="data-law">
+        <value>sidenote</value>
+      </attribute>
+      <ref name="display"/>
+      <zeroOrMore>
+        <choice>
+          <ref name="block"/>
+          <ref name="cross-heading"/>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+  <define name="footnote">
+    <element name="aside">
+      <attribute name="data-law">
+        <value>footnote</value>
+      </attribute>
+      <optional>
+        <attribute name="id"/>
+      </optional>
+      <attribute name="role">
+        <value>doc-footnote</value>
+      </attribute>
+      <ref name="display"/>
+      <zeroOrMore>
+        <choice>
+          <ref name="block"/>
+          <ref name="cross-heading"/>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+  <define name="credit">
+    <element name="footer">
+      <attribute name="data-law">
+        <value>source-credit</value>
+      </attribute>
+      <ref name="display"/>
+      <zeroOrMore>
+        <ref name="block"/>
+      </zeroOrMore>
+    </element>
+  </define>
+  <define name="notes">
+    <element name="aside">
+      <attribute name="data-law">
+        <value>notes</value>
+      </attribute>
+      <ref name="display"/>
+      <zeroOrMore>
+        <choice>
+          <ref name="note"/>
+          <ref name="block"/>
+          <ref name="credit"/>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+  <define name="note">
+    <choice>
+      <element name="aside">
+        <ref name="note-content"/>
+      </element>
+      <element name="section">
+        <ref name="note-content"/>
+      </element>
+    </choice>
+  </define>
+  <define name="note-content">
+    <attribute name="data-law">
+      <value>note</value>
+    </attribute>
+    <optional>
+      <attribute name="id">
+        <ref name="provision"/>
+      </attribute>
+    </optional>
+    <optional>
+      <attribute name="data-topic">
+        <data type="NCName"/>
+      </attribute>
+    </optional>
+    <ref name="display"/>
+    <optional>
+      <ref name="heading"/>
+    </optional>
+    <zeroOrMore>
+      <choice>
+        <ref name="level"/>
+        <ref name="block"/>
+        <ref name="credit"/>
+        <ref name="notes"/>
+      </choice>
+    </zeroOrMore>
+  </define>
+  <define name="flow">
+    <choice>
+      <ref name="inline"/>
+      <zeroOrMore>
+        <choice>
+          <ref name="block"/>
+          <ref name="level"/>
+          <ref name="notes"/>
+        </choice>
+      </zeroOrMore>
+    </choice>
+  </define>
+  <!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - inline -->
+  <define name="inline">
+    <zeroOrMore>
+      <choice>
+        <text/>
+        <ref name="reference"/>
+        <ref name="operation"/>
+        <ref name="verb"/>
+        <ref name="operand"/>
+        <ref name="definition"/>
+        <ref name="short-title"/>
+        <ref name="date"/>
+        <ref name="proviso"/>
+        <ref name="small-caps"/>
+        <ref name="page-mark"/>
+        <ref name="footnote-ref"/>
+        <ref name="num"/>
+        <ref name="page-number"/>
+        <ref name="phrase"/>
+        <ref name="math"/>
+      </choice>
+    </zeroOrMore>
+  </define>
+  <define name="reference">
+    <element name="a">
+      <attribute name="href">
+        <choice>
+          <ref name="path"/>
+          <ref name="fragment"/>
+          <ref name="web"/>
+        </choice>
+      </attribute>
+      <optional>
+        <attribute name="data-through">
+          <choice>
+            <ref name="path"/>
+            <ref name="fragment"/>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="data-extent">
+          <value>et-seq</value>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="data-law">
+          <choice>
+            <value>parallel</value>
+            <value>num</value>
+          </choice>
+        </attribute>
+      </optional>
+      <ref name="display"/>
+      <ref name="inline"/>
+    </element>
+  </define>
+  <define name="operation">
+    <element name="span">
+      <attribute name="data-law">
+        <value>op</value>
+      </attribute>
+      <attribute name="data-op">
+        <choice>
+          <value>strike</value>
+          <value>insert</value>
+          <value>replace</value>
+          <value>restate</value>
+          <value>redesignate</value>
+          <value>move</value>
+          <value>repeal</value>
+        </choice>
+      </attribute>
+      <optional>
+        <attribute name="data-target">
+          <choice>
+            <ref name="path"/>
+            <ref name="fragment"/>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="data-pos">
+          <choice>
+            <value>start</value>
+            <value>end</value>
+            <value>before</value>
+            <value>after</value>
+            <value>before-end</value>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="data-count">
+          <choice>
+            <value>all</value>
+            <value>last</value>
+            <data type="positiveInteger"/>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="data-extent">
+          <value>to-end</value>
+        </attribute>
+      </optional>
+      <ref name="display"/>
+      <ref name="inline"/>
+    </element>
+  </define>
+  <!-- A verb USLM marks that has not been grouped into an operation. -->
+  <define name="verb">
+    <element name="span">
+      <attribute name="data-law">
+        <value>verb</value>
+      </attribute>
+      <optional>
+        <attribute name="data-op"/>
+      </optional>
+      <ref name="display"/>
+      <ref name="inline"/>
+    </element>
+  </define>
+  <define name="operand">
+    <choice>
+      <element name="q">
+        <optional>
+          <attribute name="data-law">
+            <ref name="role"/>
+          </attribute>
+        </optional>
+        <optional>
+          <attribute name="cite">
+            <ref name="path"/>
+          </attribute>
+        </optional>
+        <ref name="display"/>
+        <ref name="inline"/>
+      </element>
+      <element name="span">
+        <attribute name="data-law">
+          <ref name="role"/>
+        </attribute>
+        <optional>
+          <attribute name="data-text"/>
+        </optional>
+        <ref name="display"/>
+        <ref name="inline"/>
+      </element>
+      <element name="a">
+        <attribute name="data-law">
+          <ref name="role"/>
+        </attribute>
+        <attribute name="href">
+          <choice>
+            <ref name="path"/>
+            <ref name="fragment"/>
+          </choice>
+        </attribute>
+        <optional>
+          <attribute name="data-through">
+            <choice>
+              <ref name="path"/>
+              <ref name="fragment"/>
+            </choice>
+          </attribute>
+        </optional>
+        <ref name="display"/>
+        <ref name="inline"/>
+      </element>
+    </choice>
+  </define>
+  <define name="role">
+    <choice>
+      <value>old</value>
+      <value>new</value>
+      <value>at</value>
+      <value>through</value>
+    </choice>
+  </define>
+  <define name="definition">
+    <element name="dfn">
+      <optional>
+        <attribute name="id">
+          <ref name="part"/>
+        </attribute>
+      </optional>
+      <ref name="display"/>
+      <ref name="inline"/>
+    </element>
+  </define>
+  <define name="short-title">
+    <element name="cite">
+      <attribute name="data-law">
+        <value>short-title</value>
+      </attribute>
+      <optional>
+        <attribute name="data-for">
+          <ref name="fragment"/>
+        </attribute>
+      </optional>
+      <ref name="display"/>
+      <ref name="inline"/>
+    </element>
+  </define>
+  <define name="date">
+    <element name="time">
+      <attribute name="datetime">
+        <data type="date"/>
+      </attribute>
+      <ref name="display"/>
+      <ref name="inline"/>
+    </element>
+  </define>
+  <define name="proviso">
+    <element name="span">
+      <attribute name="data-law">
+        <value>proviso</value>
+      </attribute>
+      <optional>
+        <attribute name="id">
+          <ref name="part"/>
+        </attribute>
+      </optional>
+      <ref name="display"/>
+      <ref name="inline"/>
+    </element>
+  </define>
+  <define name="small-caps">
+    <element name="span">
+      <attribute name="data-law">
+        <value>sc</value>
+      </attribute>
+      <ref name="display"/>
+      <ref name="inline"/>
+    </element>
+  </define>
+  <define name="page-number">
+    <element name="span">
+      <attribute name="data-law">
+        <value>page-number</value>
+      </attribute>
+      <ref name="display"/>
+      <ref name="inline"/>
+    </element>
+  </define>
+  <define name="page-mark">
+    <element name="span">
+      <attribute name="data-law">
+        <value>page</value>
+      </attribute>
+      <attribute name="role">
+        <value>doc-pagebreak</value>
+      </attribute>
+      <attribute name="data-page"/>
+      <attribute name="aria-label"/>
+      <optional>
+        <attribute name="id"/>
+      </optional>
+      <ref name="display"/>
+      <empty/>
+    </element>
+  </define>
+  <define name="footnote-ref">
+    <element name="a">
+      <attribute name="data-law">
+        <value>footnote-ref</value>
+      </attribute>
+      <attribute name="href">
+        <ref name="fragment"/>
+      </attribute>
+      <attribute name="role">
+        <value>doc-noteref</value>
+      </attribute>
+      <ref name="display"/>
+      <text/>
+    </element>
+  </define>
+  <define name="phrase">
+    <choice>
+      <element name="i">
+        <ref name="display"/>
+        <ref name="inline"/>
+      </element>
+      <element name="b">
+        <ref name="display"/>
+        <ref name="inline"/>
+      </element>
+      <element name="sup">
+        <ref name="display"/>
+        <ref name="inline"/>
+      </element>
+      <element name="sub">
+        <ref name="display"/>
+        <ref name="inline"/>
+      </element>
+      <element name="ins">
+        <ref name="display"/>
+        <ref name="inline"/>
+      </element>
+      <element name="del">
+        <ref name="display"/>
+        <ref name="inline"/>
+      </element>
+      <element name="abbr">
+        <ref name="display"/>
+        <ref name="inline"/>
+      </element>
+      <element name="br">
+        <ref name="display"/>
+        <empty/>
+      </element>
+    </choice>
+  </define>
+  <define name="math">
+    <element name="m:math">
+      <ref name="any-content"/>
+    </element>
+  </define>
+  <define name="any-content">
+    <zeroOrMore>
+      <choice>
+        <attribute>
+          <anyName/>
+        </attribute>
+        <text/>
+        <element>
+          <anyName/>
+          <ref name="any-content"/>
+        </element>
+      </choice>
+    </zeroOrMore>
+  </define>
+  <!-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - attributes -->
+  <!-- Carry nothing a reader of the law needs; a processor may drop them all. -->
+  <define name="display">
+    <optional>
+      <attribute name="class"/>
+    </optional>
+    <optional>
+      <attribute name="style"/>
+    </optional>
+    <optional>
+      <attribute name="title"/>
+    </optional>
+  </define>
+  <define name="any-attributes">
+    <zeroOrMore>
+      <attribute>
+        <anyName/>
+      </attribute>
+    </zeroOrMore>
+  </define>
+  <!-- /us/usc/t42/s1983   /us/pl/118/34/s101/a:lead -->
+  <define name="path">
+    <data type="string">
+      <param name="pattern">/us/[^\s#]+</param>
+    </data>
+  </define>
+  <define name="fragment">
+    <data type="string">
+      <param name="pattern">#[^\s#]*</param>
+    </data>
+  </define>
+  <define name="web">
+    <data type="string">
+      <param name="pattern">(https?://|/)[^\s]+</param>
+    </data>
+  </define>
+  <!-- s101/a/2/B   tI/stA   dC/tIII/s306   s4/a~2   tI:under(salaries-and-expenses) -->
+  <define name="step">
+    <data type="string">
+      <param name="pattern">[^\s/~:#()]+(~[0-9]+)?</param>
+    </data>
+  </define>
+  <define name="provision">
+    <data type="string">
+      <param name="pattern">[^\s/~:#()]*(~[0-9]+)?(:[a-z]+(\([^\s()]+\))?(~[0-9]+)?)*(/[^\s/~:#()]+(~[0-9]+)?(:[a-z]+(\([^\s()]+\))?(~[0-9]+)?)*)*</param>
+    </data>
+  </define>
+  <define name="part">
+    <ref name="provision"/>
+  </define>
+</grammar>

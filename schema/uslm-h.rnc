@@ -1,0 +1,191 @@
+# USLM-H 0.1: United States legislative markup in XHTML.
+# RELAX NG, compact syntax. docs/spec.md describes what each pattern is for.
+# Rules a grammar cannot state (unique ids, ids that extend their parent's,
+# links that reach something) are in uslmh/check.py.
+
+default namespace = "http://www.w3.org/1999/xhtml"
+namespace m = "http://www.w3.org/1998/Math/MathML"
+datatypes xsd = "http://www.w3.org/2001/XMLSchema-datatypes"
+
+start = page | article
+
+page =
+  element html {
+    attribute lang { text }?,
+    element head { (element title { text } & element meta { any-attributes }* & element link { any-attributes }*) },
+    element body { element main { article } }
+  }
+
+# ---------------------------------------------------------------- documents
+
+article =
+  element article {
+    attribute data-law { "act" | "code" | "resolution" | "bill" | "compilation" | "presidential-document" },
+    attribute data-doc { path },
+    display,
+    element h1 { inline }?,
+    element header { display, (front | aside)* }?,
+    (level | block)*,
+    element footer { display, (back | block)* }?
+  }
+
+front = element p { attribute data-law { "long-title" | "enacting" | "resolving" | "number" }, display, inline }
+back = element p { attribute data-law { "approved" | "signature" }, continued?, display, inline }
+
+# ------------------------------------------------------------------- levels
+
+level =
+  element section {
+    attribute data-law { level-kind },
+    attribute id { provision }?,
+    attribute data-through { provision }?,
+    attribute data-status { "repealed" | "omitted" | "transferred" | "renumbered" | "reserved" | "expired" | "terminated" }?,
+    display,
+    ((num, heading?) | (heading, num?))?,
+    (level | block | credit | notes)*
+  }
+
+level-kind =
+  "division" | "subdivision" | "title" | "subtitle" | "chapter" | "subchapter" | "part" | "subpart"
+  | "article" | "subarticle" | "rule" | "plan" | "appropriation"
+  | "section"
+  | "subsection" | "paragraph" | "subparagraph" | "clause" | "subclause" | "item" | "subitem" | "subsubitem"
+  | "level"
+
+num = element span { attribute data-law { "num" }, display, inline }
+
+heading =
+  element h2 { display, inline } | element h3 { display, inline } | element h4 { display, inline }
+  | element h5 { display, inline } | element h6 { display, inline }
+
+# ------------------------------------------------------------------- blocks
+
+block = p | cross-heading | quotation | table | contents | bullets | figure | aside
+
+p = element p { continued?, attribute id { part }?, display, inline }
+continued = attribute data-cont { "" }
+cross-heading = element p { attribute data-law { "cross-heading" }, continued?, display, inline }
+
+quotation =
+  element blockquote {
+    attribute data-law { "new" | "old" }?,
+    attribute cite { path }?,
+    display,
+    (level | block | notes)*
+  }
+
+table =
+  element table {
+    attribute data-law { "columns" }?,
+    display,
+    element caption { display, inline }?,
+    element thead { display, row* }?,
+    element tbody { display, row* }*,
+    element tfoot { display, row* }?
+  }
+row = element tr { display, (element th { cell } | element td { cell })* }
+cell = attribute colspan { xsd:positiveInteger }?, attribute rowspan { xsd:nonNegativeInteger }?, display, flow
+
+contents =
+  element nav {
+    attribute data-law { "contents" }, display, cross-heading?,
+    element ol { display, element li { attribute data-level { level-kind }?, display, inline }* }
+  }
+
+bullets = element ul { display, element li { display, flow }* }
+figure = element figure { display, element img { attribute src { text }, attribute alt { text }, display }?, element figcaption { display, inline }? }
+
+aside = sidenote | footnote | note
+sidenote = element aside { attribute data-law { "sidenote" }, display, (block | cross-heading)* }
+footnote =
+  element aside {
+    attribute data-law { "footnote" }, attribute id { text }?, attribute role { "doc-footnote" }, display, (block | cross-heading)*
+  }
+
+credit = element footer { attribute data-law { "source-credit" }, display, block* }
+notes = element aside { attribute data-law { "notes" }, display, (note | block | credit)* }
+note =
+  (element aside { note-content } | element section { note-content })
+note-content =
+  attribute data-law { "note" }, attribute id { provision }?, attribute data-topic { xsd:NCName }?, display,
+  heading?, (level | block | credit | notes)*
+
+flow = inline | (block | level | notes)*
+
+# ------------------------------------------------------------------- inline
+
+inline = (text | reference | operation | verb | operand | definition | short-title | date | proviso | small-caps
+          | page-mark | footnote-ref | num | page-number | phrase | math)*
+
+reference =
+  element a {
+    attribute href { path | fragment | web },
+    attribute data-through { path | fragment }?,
+    attribute data-extent { "et-seq" }?,
+    attribute data-law { "parallel" | "num" }?,
+    display, inline
+  }
+
+operation =
+  element span {
+    attribute data-law { "op" },
+    attribute data-op { "strike" | "insert" | "replace" | "restate" | "redesignate" | "move" | "repeal" },
+    attribute data-target { path | fragment }?,
+    attribute data-pos { "start" | "end" | "before" | "after" | "before-end" }?,
+    attribute data-count { "all" | "last" | xsd:positiveInteger }?,
+    attribute data-extent { "to-end" }?,
+    display, inline
+  }
+
+# A verb USLM marks that has not been grouped into an operation.
+verb = element span { attribute data-law { "verb" }, attribute data-op { text }?, display, inline }
+
+operand =
+  element q { attribute data-law { role }?, attribute cite { path }?, display, inline }
+  | element span { attribute data-law { role }, attribute data-text { text }?, display, inline }
+  | element a {
+      attribute data-law { role }, attribute href { path | fragment }, attribute data-through { path | fragment }?,
+      display, inline
+    }
+role = "old" | "new" | "at" | "through"
+
+definition = element dfn { attribute id { part }?, display, inline }
+short-title = element cite { attribute data-law { "short-title" }, attribute data-for { fragment }?, display, inline }
+date = element time { attribute datetime { xsd:date }, display, inline }
+proviso = element span { attribute data-law { "proviso" }, attribute id { part }?, display, inline }
+small-caps = element span { attribute data-law { "sc" }, display, inline }
+page-number = element span { attribute data-law { "page-number" }, display, inline }
+
+page-mark =
+  element span {
+    attribute data-law { "page" }, attribute role { "doc-pagebreak" }, attribute data-page { text },
+    attribute aria-label { text }, attribute id { text }?, display, empty
+  }
+footnote-ref =
+  element a {
+    attribute data-law { "footnote-ref" }, attribute href { fragment }, attribute role { "doc-noteref" }, display, text
+  }
+
+phrase =
+  element i { display, inline } | element b { display, inline } | element sup { display, inline }
+  | element sub { display, inline } | element ins { display, inline } | element del { display, inline }
+  | element abbr { display, inline } | element br { display, empty }
+
+math = element m:math { any-content }
+any-content = (attribute * { text } | text | element * { any-content })*
+
+# --------------------------------------------------------------- attributes
+
+# Carry nothing a reader of the law needs; a processor may drop them all.
+display = attribute class { text }?, attribute style { text }?, attribute title { text }?
+any-attributes = attribute * { text }*
+
+# /us/usc/t42/s1983   /us/pl/118/34/s101/a:lead
+path = xsd:string { pattern = "/us/[^\s#]+" }
+fragment = xsd:string { pattern = "#[^\s#]*" }
+web = xsd:string { pattern = "(https?://|/)[^\s]+" }
+
+# s101/a/2/B   tI/stA   dC/tIII/s306   s4/a~2   tI:under(salaries-and-expenses)
+step = xsd:string { pattern = "[^\s/~:#()]+(~[0-9]+)?" }
+provision = xsd:string { pattern = "[^\s/~:#()]*(~[0-9]+)?(:[a-z]+(\([^\s()]+\))?(~[0-9]+)?)*(/[^\s/~:#()]+(~[0-9]+)?(:[a-z]+(\([^\s()]+\))?(~[0-9]+)?)*)*" }
+part = provision
