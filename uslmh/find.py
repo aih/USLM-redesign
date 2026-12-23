@@ -35,10 +35,11 @@ def is_level(el) -> bool:
 
 def text(el) -> str:
     """The words of the law in an element: marginal notes, footnotes and page marks left out."""
-    if is_note_mark(el) or law(el) in ("sidenote", "footnote", "note", "notes", "page", "source-credit"):
+    if is_note_mark(el) or law(el) in ("sidenote", "footnote", "note", "notes", "page", "source-credit") or \
+            law(el) == "toc" and el.get("origin") in ("editorial", "generated"):
         return ""
     return (el.text or "") + "".join(
-        (text(c) if isinstance(c.tag, str) else "") + (" " if c.tag in (H + "p", H + "li") or law(c) in LEVELS else "") + (c.tail or "")
+        (text(c) if isinstance(c.tag, str) else "") + (" " if c.tag in (H + "p", H + "li") or law(c) in LEVELS or law(c) == "num" else "") + (c.tail or "")
         for c in el)
 
 

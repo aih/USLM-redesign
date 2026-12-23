@@ -1,49 +1,56 @@
-# USLM-H 0.1: United States legislative markup in XHTML
+# USLM-H 0.2: United States legislative markup in XHTML
 
 Draft for review. USLM-H is a working name.
 
-A USLM-H document is an XHTML document that holds one Act, one title of the United States Code, or an excerpt of either. It uses the elements of HTML, and one attribute, `data-law`, to say what an element is in law. The grammar is [`schema/uslm-h.rnc`](../schema/uslm-h.rnc); the rules a grammar cannot state are in [`uslmh/check.py`](../uslmh/check.py). [rationale.md](rationale.md) gives the reasons for the choices.
+A USLM-H document is an XHTML document that holds one Act, one title of the United States Code, or an excerpt of either. The parts of a law are custom elements whose names begin `uslm-`: `<uslm-chapter>`, `<uslm-section>`, `<uslm-clause>`. HTML's elements are used where HTML has the thing itself: `p`, `h1` to `h6`, `a`, `q`, `blockquote`, `table`, `ol`, `dfn`, `time`. The grammar is [`schema/uslm-h.rnc`](../schema/uslm-h.rnc); the rules a grammar cannot state are in [`uslmh/check.py`](../uslmh/check.py). [rationale.md](rationale.md) gives the reasons for the choices.
 
 ## A section
 
 The opening of 16 U.S.C. 45f, indented here for reading:
 
 ```html
-<article data-law="code" data-doc="/us/usc/t16">
-  <section data-law="section" id="s45f">
-    <h2><span data-law="num">§ 45f.</span> Mineral King Valley addition authorized</h2>
-    <section data-law="subsection" id="s45f/a">
-      <h3><span data-law="num">(a)</span> Statement of Purpose.—</h3>
+<uslm-doc type="code" path="/us/usc/t16">
+  <uslm-section id="s45f">
+    <h2><uslm-num>§ 45f.</uslm-num> Mineral King Valley addition authorized</h2>
+    <uslm-subsection id="s45f/a">
+      <h3><uslm-num>(a)</uslm-num> Statement of Purpose.—</h3>
       <p>It is the purpose of this section to—</p>
-      <section data-law="paragraph" id="s45f/a/1">
-        <span data-law="num">(1)</span>
+      <uslm-paragraph id="s45f/a/1">
+        <uslm-num>(1)</uslm-num>
         <p>assure the preservation for this and future generations of …; and</p>
-      </section>
-      <section data-law="paragraph" id="s45f/a/2">
-        <span data-law="num">(2)</span>
+      </uslm-paragraph>
+      <uslm-paragraph id="s45f/a/2">
+        <uslm-num>(2)</uslm-num>
         <p>enhance the ecological values and public enjoyment of such area …</p>
-      </section>
-    </section>
-  </section>
-</article>
+      </uslm-paragraph>
+    </uslm-subsection>
+  </uslm-section>
+</uslm-doc>
 ```
+
+## Names
+
+- One prefix, `uslm-`, serves Acts, the Code, resolutions and compilations. The kind of document is `type` on `uslm-doc`.
+- After the prefix is the word the law uses, in lower case, with hyphens between words.
+- On a `uslm-` element an attribute has a plain name (`status`, `target`). On an HTML element it begins `data-`.
+- The elements need no script. A style sheet gives them `display: block`; a browser shows an element it does not define inline.
 
 ## Document
 
 - The syntax is XML, in the namespace `http://www.w3.org/1999/xhtml`. The file parses to the same tree as `text/html`. For that, an empty element other than `br`, `img`, `col`, `meta` and `link` is written with a start tag and an end tag.
-- `article[data-doc]` holds the law. `data-doc` is its identifier: `/us/pl/118/34`, `/us/act/1935-08-14/ch531`, `/us/usc/t42`. `data-law` on `article` is `act`, `code`, `resolution`, `bill`, `compilation` or `presidential-document`.
-- `h1` is the document's title. `header` holds the front matter as `p` elements: `number`, `long-title`, `enacting`, `resolving`. `footer` holds `approved`, `signature` and the legislative history.
+- `uslm-doc` holds the law. `path` is its identifier: `/us/pl/118/34`, `/us/act/1935-08-14/ch531`, `/us/usc/t42`. `type` is `act`, `code`, `resolution`, `bill`, `compilation` or `presidential-document`.
+- `h1` is the document's title. `header` holds the front matter: `uslm-number`, `uslm-long-title`, `uslm-enacting`, `uslm-resolving`. `footer` holds `uslm-approved`, `uslm-signature` and the legislative history.
 - Metadata is `title`, `link[rel=canonical]` and `meta[name]` in `head`.
 - `class`, `style` and `title` attributes are for display. A processor can drop them without changing the law or its structure.
 - White space between blocks has no meaning.
 
 ## Levels
 
-Every level, from a division to a subsubitem, is `<section data-law="KIND">`. `KIND` is the word the law uses: `division`, `subdivision`, `title`, `subtitle`, `chapter`, `subchapter`, `part`, `subpart`, `article`, `subarticle`, `section`, `subsection`, `paragraph`, `subparagraph`, `clause`, `subclause`, `item`, `subitem`, `subsubitem`, `rule`, `plan`, `appropriation`, and `level` for one the law gives no name.
+Every level is an element named for its kind: `uslm-division`, `uslm-subdivision`, `uslm-title`, `uslm-subtitle`, `uslm-chapter`, `uslm-subchapter`, `uslm-part`, `uslm-subpart`, `uslm-article`, `uslm-subarticle`, `uslm-section`, `uslm-subsection`, `uslm-paragraph`, `uslm-subparagraph`, `uslm-clause`, `uslm-subclause`, `uslm-item`, `uslm-subitem`, `uslm-subsubitem`, `uslm-rule`, `uslm-plan`, `uslm-appropriation`, and `uslm-level` for one the law gives no name.
 
 A level contains, in this order:
 
-1. its number, `<span data-law="num">`, as printed: `(a)`, `SEC. 101.`, `TITLE IV—`;
+1. its number, `<uslm-num>`, as printed: `(a)`, `SEC. 101.`, `TITLE IV—`;
 2. its heading, `h2` to `h6`; when the number comes first on the heading's line, it is inside the heading;
 3. text blocks and levels, in the order printed;
 4. in the Code, its source credit and notes.
@@ -58,9 +65,11 @@ The same markup is used for all three positions of text in a level:
 | Text before the first sublevel | `chapeau` | `p` |
 | Text between or after sublevels | `continuation` | `p` |
 
+[text-elements.md](text-elements.md) has the study behind this.
+
 A `p` is one undesignated block, and holds only phrasing content. Two undesignated paragraphs are two `p` elements. When a table, a quotation or a list interrupts a sentence, the text after it is `<p data-cont="">`.
 
-`data-status` is `repealed`, `omitted`, `transferred`, `renumbered`, `reserved`, `expired` or `terminated`. A level that stands for several (`§§ 12 to 15. Repealed.`) has the first number in `id` and the last in `data-through`.
+`status` is `repealed`, `omitted`, `transferred`, `renumbered`, `reserved`, `expired` or `terminated`. A level that stands for several (`§§ 12 to 15. Repealed.`) has the first number in `id` and the last in `through`.
 
 ## Paths
 
@@ -77,7 +86,7 @@ A level's `id` is its citation, outermost first, with the designators as the law
 
 Prefixes: `d` division, `sd` subdivision, `t` title, `st` subtitle, `ch` chapter, `sch` subchapter, `pt` part, `spt` subpart, `art` article, `sart` subarticle, `s` section, `r` rule. Levels below a section have no prefix. An en dash in a number is a hyphen in a path. Case is kept.
 
-The identifier of a provision is `data-doc`, a slash and the `id`: `/us/usc/t16/s45f/c/5`. In a browser it is the document's address, `#` and the `id`.
+The identifier of a provision is the document's `path`, a slash and the `id`: `/us/usc/t16/s45f/c/5`. In a browser it is the document's address, `#` and the `id`.
 
 A path with the levels above a section (`tI/s101`) reaches the same section as `s101`.
 
@@ -99,24 +108,29 @@ Citations name parts that have no number of their own. A path names one with a s
 | the definition of “covered entity” | `:term(covered-entity)` |
 | the matter under the heading “Salaries and Expenses” | `:under(salaries-and-expenses)` |
 | the item relating to section 101 in the table of contents | `:toc(s101)` |
-| 42 U.S.C. 1983 note | `/us/usc/t42/s1983:note` |
+| the second row of the table | `:table(1):row(2)` |
+| 42 U.S.C. 1983 note; 51 U.S.C. note | `/us/usc/t42/s1983:note`, `/us/usc/t51:note` |
 
-Steps combine: `s4/a:lead:sentence(2)`. `python -m uslmh find FILE PATH` prints the text at a path.
+Steps combine: `s4/a:lead:sentence(2)`. `python -m uslmh find FILE PATH` prints the text at a path. `python -m uslmh read FILE PATH` prints a provision with the lead-in of each level above it and the text that closes each list.
 
 `:sentence` is counted by rule from the punctuation, with a list of abbreviations. The rule is part of the format (`uslmh/find.py`).
+
+### A version of a provision
+
+A date after `@` names the version in effect on that date, as in USLM: `/us/usc/t5/s1/a@2013-05-02`. A path without one is read in the context of the document. Section 7 “as in effect on the day before the date of enactment of this Act” is a link to the path with that date.
 
 ## References
 
 ```html
 <a href="/us/usc/t42/s1395x/s/2">section 1861(s)(2) of the Social Security Act</a>
-(<a href="/us/usc/t42/s1395x/s/2" data-law="parallel">42 U.S.C. 1395x(s)(2)</a>)
+(<a href="/us/usc/t42/s1395x/s/2" data-parallel="">42 U.S.C. 1395x(s)(2)</a>)
 ```
 
 - A reference is `a`, with a path in `href`. Inside the same document it is a fragment: `href="#s4/a/2"`.
 - The element covers the whole citation, from the innermost level named to the law: “paragraph (1) of section 5 of the X Act”.
 - “Paragraphs (1) and (3)” is two references. “Paragraphs (1) through (4)” is one, with `data-through` on the last.
 - `data-extent="et-seq"` marks a citation of an Act by its first section.
-- `data-law="parallel"` marks a second citation of the same provision.
+- `data-parallel` marks a second citation of the same provision.
 - “This section”, “this title” and “paragraph (1)” of the same section can be left unmarked. A reader resolves them by climbing from the place where they stand.
 - “Such Act”, “such section” and other references to an antecedent are marked where they are resolved.
 
@@ -124,29 +138,29 @@ Steps combine: `s4/a:lead:sentence(2)`. `python -m uslmh find FILE PATH` prints 
 
 ```html
 <p>… is amended in subparagraph (B) by
-  <span data-law="op" data-op="replace" data-target="/us/usc/t42/s1395x/s/2/B">striking
-    “<q data-law="old">2023</q>” and inserting “<q data-law="new">2025</q>”</span>;</p>
+  <uslm-op type="replace" target="/us/usc/t42/s1395x/s/2/B">striking
+    “<uslm-old><q>2023</q></uslm-old>” and inserting “<uslm-new><q>2025</q></uslm-new>”</uslm-op>;</p>
 ```
 
-An operation is `span[data-law=op]` around the verb and its operands.
+An operation is `uslm-op` around the verb and its operands.
 
 | Attribute | Values |
 |---|---|
-| `data-op` | `strike`, `insert`, `replace`, `restate` (amended to read as follows), `redesignate`, `move`, `repeal` |
-| `data-target` | the path of the provision the operation acts on |
-| `data-pos` | for an insertion: `start`, `end`, `before`, `after`, `before-end` (before the closing punctuation) |
-| `data-count` | which occurrence: `all`, `last`, or a number; absent, the only one |
-| `data-extent` | `to-end`: strike this and all that follows |
+| `type` | `strike`, `insert`, `replace`, `restate` (amended to read as follows), `redesignate`, `move`, `repeal` |
+| `target` | the path of the provision the operation acts on; several paths, with spaces between, for “are each amended” |
+| `pos` | for an insertion: `start`, `end`, `before`, `after`, `before-end` (before the closing punctuation) |
+| `count` | which occurrence: `all`, `last`, or a number; absent, the only one |
+| `extent` | `to-end`: strike this and all that follows |
 
-Operands are `q` for quoted words, `a` for a provision named by its designator, and `span` for a description, with `data-law` giving the role: `old`, `new`, `at` (the place of an insertion) or `through` (the end of a run struck). A described mark has its text in `data-text`: “the period at the end” is `<span data-law="old" data-text=".">`.
+The operands are elements named for their role: `uslm-old`, `uslm-new`, `uslm-at` (the place of an insertion) and `uslm-through` (the end of a run struck). An operand holds a `q` for quoted words, an `a` for a provision named by its designator, or plain words for a description. A described mark has its text in `text`: “the period at the end” is `<uslm-old text=".">the period at the end</uslm-old>`.
 
-A new provision is a `blockquote[data-law=new]` after the operation's `p`, with its levels marked like any others:
+New provisions are a `uslm-new` after the operation's `p`. It holds a `blockquote`, with the levels marked like any others:
 
 ```html
-<p>… by <span data-law="op" data-op="insert" data-pos="end" data-target="/us/usc/t42/s1983/a">adding at the end the following:</span></p>
-<blockquote data-law="new">
-  <section data-law="paragraph"><span data-law="num">“(3)</span><p>In any case …”</p></section>
-</blockquote>
+<p>… by <uslm-op type="insert" pos="end" target="/us/usc/t42/s1983/a">adding at the end the following:</uslm-op></p>
+<uslm-new><blockquote>
+  <uslm-paragraph><uslm-num>“(3)</uslm-num><p>In any case …”</p></uslm-paragraph>
+</blockquote></uslm-new>
 <p data-cont="">.</p>
 ```
 
@@ -157,23 +171,47 @@ The words of the Act, quotation marks and punctuation included, are the text of 
 | Element | Use |
 |---|---|
 | `dfn` | a term where it is defined |
-| `cite[data-law=short-title]` | the name an Act gives itself; `data-for` names the provision that has the name, if it is not the whole Act |
+| `uslm-short-title` | the name an Act gives itself; `for` names the provision that has the name, if it is not the whole Act |
 | `time[datetime]` | a date |
-| `span[data-law=proviso]` | “*Provided*, That …” |
-| `span[data-law=sc]` | words the law prints in small capitals inside other text |
+| `uslm-proviso` | “*Provided*, That …” |
+| `uslm-sc` | words the law prints in small capitals inside other text |
 | `i`, `b`, `sub`, `sup`, `br`, `abbr` | as in HTML |
-| `span[data-law=page]` | a page break: empty, with the label in `data-page` |
+| `uslm-page` | a page break: empty, with the label in `label` |
 | `math` | MathML |
 
-## Notes, tables and contents
+## Notes and tables
 
-- `aside[data-law=sidenote]` is a marginal note, and comes after the block it stands beside.
-- `aside[data-law=footnote]` is a footnote, reached from `a[data-law=footnote-ref]`.
-- `footer[data-law=source-credit]` is the source credit of a section of the Code. `aside[data-law=notes]` holds its notes, each a `section[data-law=note]` with `data-topic`.
-- `table` is an HTML table. `table[data-law=columns]` is text set in columns.
-- `nav[data-law=contents]` is a printed table of contents: an `ol` of `li`, each with the number, the heading as a link, and `data-level`.
+- `uslm-sidenote` is a marginal note, and comes after the block it stands beside.
+- `uslm-footnote` is a footnote, reached from `a[role=doc-noteref]`.
+- `uslm-source-credit` is the source credit of a section of the Code. `uslm-notes` holds its notes, each a `uslm-note` with `topic`.
+- `table` is an HTML table. `table[role=presentation]` is text set in columns.
 
-A program that reads the law's words leaves out `aside`, `nav`, `footer`, `[data-law=footnote-ref]` and `[data-law=page]`.
+## Tables of contents
+
+```html
+<uslm-toc>
+  <uslm-toc-head><span>Sec.</span></uslm-toc-head>
+  <ol>
+    <li data-kind="title"><a href="#tI"><uslm-num>TITLE I—</uslm-num> FEDERAL AVIATION PROGRAMS</a>
+      <ol>
+        <li data-kind="section"><a href="#s101"><uslm-num>Sec. 101.</uslm-num> Airport improvement program.</a></li>
+      </ol>
+    </li>
+  </ol>
+</uslm-toc>
+```
+
+- An entry is an `li`. Entries nest as the levels they name do.
+- An entry holds one link, or a `span` where the file has no such level: the number as printed, then the heading as printed.
+- `data-kind` is the kind of level. `data-status` is a level's status. `data-through` is the last level of a range (`Secs. 12 to 15`).
+- `uslm-locator` after the link is what is printed beside the entry: a page, or the number of a chapter's first section.
+- `uslm-toc-head` holds the words over the columns, at the top of the table or over the entries of one group.
+- `uslm-toc[origin]` is `enacted` (the default), `editorial` for a table the Office of the Law Revision Counsel wrote, or `generated`. `uslm-toc[of]` is the path of the level the table lists, where that is not the level it stands in.
+- In an instruction, new entries are a `uslm-toc` in the `blockquote` of `uslm-new`, with one entry or many.
+
+[tables-of-contents.md](tables-of-contents.md) has the study behind this.
+
+A program that reads the law's words leaves out `uslm-sidenote`, `uslm-footnote`, `uslm-note`, `uslm-notes`, `uslm-source-credit`, `uslm-page`, `footer`, `a[role=doc-noteref]`, and a `uslm-toc` whose `origin` is `editorial` or `generated`.
 
 ## Style sheets
 
@@ -183,13 +221,13 @@ A program that reads the law's words leaves out `aside`, `nav`, `footer`, `[data
 | [`css/uscode.css`](../css/uscode.css) | the Code as printed: headings on their own line |
 | [`css/statutes.css`](../css/statutes.css) | a slip law: run-in small-capital headings, notes in the margin |
 
-The rules select on `data-law` and position. Indentation is one step for each level. Changing the edition is changing the `link` in `head`. In `statutes.css`, `class="show-operations"` on `article` shows each operation with its target.
+The rules select on element names and position. Indentation is one step for each level. Changing the edition is changing the `link` in `head`. In `statutes.css`, `class="show-operations"` on `uslm-doc` shows each operation with its target.
 
 ## Limits of this draft
 
 - It covers Acts, joint resolutions, the Code and compilations. Bill stages and sponsors, the Federal Register and the Code of Federal Regulations are not covered.
-- `move`, `data-extent="to-end"` with a `through` operand, and amendments to a table have a form here and few or no tested examples.
+- `move`, a `target` of several paths, `extent="to-end"` with a `uslm-through` operand, and amendments to a table have a form here and few or no tested examples.
 - The period after a quoted block stands on a line of its own in the style sheets.
-- Effective dates of provisions and versions of a provision over time are not in the markup. A document is the law at one date.
+- A document is the law at one date. A path can name a version by its date; the effective dates of provisions are not in the markup.
 - “The last clause” of a sentence, where the clauses have no designators, has no step.
 - An amendment that states a rule for the whole Code (“each reference to X is deemed a reference to Y”) has no operation.

@@ -18,3 +18,4 @@ for t in 05 15 18 26 42; do
 done
 samples=${USCODE_SAMPLES:-../uscode-redesign/samples/uslm2/USLM2}
 for t in 01 16 49; do cp "$samples/usc$t.xml" "$dir/usc$t-v2.xml"; done
+cp "${samples%/uslm2/USLM2}/uslm1/usc16.xml" "$dir/usc16.xml"  # title 16 in USLM 1, for text_elements.py

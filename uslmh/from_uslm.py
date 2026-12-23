@@ -570,7 +570,8 @@ class Converter:
         return h
 
     def toc_entry(self, r: dict, after: list):
-        li = html("li", data_kind=r["kind"])
+        gone = re.match(r"\W*(repealed|omitted|transferred|renumbered|reserved|terminated)\b", r["title"], re.I)
+        li = html("li", data_kind=r["kind"], data_status=gone[1].lower() if gone else None)
         link = html("a", href=self.href(r["link"])) if r["link"] else html("span")
         li.append(link)
         marks: list = []
@@ -785,9 +786,13 @@ def link_contents(art, ids: set) -> None:
         near = [a.get("id") for a in above if a.get("id")]
         for li in toc.iter(H + "li"):
             entry = li[0]
-            if entry.tag == H + "a" or not len(entry) or law(entry[0]) != "num":
+            if not len(entry) or law(entry[0]) != "num":
                 continue
-            step = segment(li.get("data-kind") or "", designator("".join(entry[0].itertext())))
+            first, _, last = designator("".join(entry[0].itertext())).partition(".to.")
+            if entry.tag == H + "a":
+                through(li, last)
+                continue
+            step = segment(li.get("data-kind") or "", first)
             parent = li.getparent().getparent()
             holder = (parent[0].get("href") or "")[1:] if parent.tag == H + "li" else ""
             found = ends.get(step, []) if li.get("data-kind") in PREFIX else []
@@ -796,6 +801,13 @@ def link_contents(art, ids: set) -> None:
             if len(best) == 1 or best and not holder:
                 entry.tag = H + "a"
                 entry.set("href", "#" + min(best, key=len))
+                through(li, last)
+
+
+def through(li, last: str) -> None:
+    """`Secs. 30 to 33. Repealed`: the entry links to the first section and names the last."""
+    if last and re.fullmatch(r"[\w-]+", last) and li.get("data-kind") in PREFIX:
+        li.set("data-through", re.sub(r"[^/#]+$", segment(li.get("data-kind"), last), li[0].get("href")))
 
 
 def say(p, words: str) -> None:

@@ -87,12 +87,12 @@ uslm-toc { margin: .5em 0 1em; font-size: .92em; }
 uslm-toc ol { list-style: none; margin: 0; padding: 0; }
 uslm-toc li > ol { margin: .1em 0 .4em 1.2em; }
 uslm-toc li { margin: .15em 0; }
-uslm-toc li > :is(a, span) { display: inline-block; box-sizing: border-box; max-width: 100%; padding-left: 5.5em; text-indent: -5.5em; }
+uslm-toc li > :is(a, span):first-child { display: inline-block; box-sizing: border-box; max-width: 100%; padding-left: 5.5em; text-indent: -5.5em; }
 uslm-toc uslm-num { display: inline-block; min-width: 5em; text-indent: 0; margin-right: .5em; }
 uslm-toc-head { display: flex; justify-content: space-between; font-style: italic; }
 /* A page number, or the number of a chapter's first section, stands at the right. */
-uslm-toc li:has(> uslm-locator) { display: grid; grid-template-columns: 1fr auto; column-gap: 1em; }
-uslm-toc li:has(> uslm-locator) > ol { grid-column: 1 / -1; }
+uslm-toc li:has(> uslm-locator) { position: relative; padding-right: 4.5em; }
+uslm-toc li > uslm-locator:last-of-type { position: absolute; top: 0; right: 0; }
 uslm-toc li[data-status] { color: var(--quiet); }
 
 /* ---- matter beside the law */

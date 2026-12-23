@@ -82,5 +82,5 @@ def check(root, links: bool = True) -> list[str]:
             have.add("new")
         missing = [x for x in NEEDS.get(op.get("type"), ()) if x not in have]
         if missing and not (missing == ["old"] and op.get("target")):
-            out.append(f"operation without {' or '.join(missing)}: {op.get('data-op')}: " + "".join(op.itertext())[:60])
+            out.append(f"operation without {' or '.join(missing)}: {op.get('type')}: " + "".join(op.itertext())[:60])
     return out

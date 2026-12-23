@@ -3,7 +3,7 @@
  "statutes-scanned": {
   "counts": {
    "uslm bytes": 134059504,
-   "xhtml bytes": 106130840,
+   "xhtml bytes": 106138156,
    "sections": 42152,
    "same": 41573
   },
@@ -121,17 +121,16 @@
  "statutes-converted": {
   "counts": {
    "uslm bytes": 98799953,
-   "xhtml bytes": 57901191,
+   "xhtml bytes": 57901509,
    "sections": 14745,
-   "same": 14640
+   "same": 14641
   },
   "differ": {
    "pages": 68,
    "quotes": 25,
    "levels": 5,
    "verbs": 4,
-   "refs": 3,
-   "contents": 1
+   "refs": 3
   },
   "unknown": {
    "continuation": 27

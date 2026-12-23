@@ -1,10 +1,12 @@
 # USLM-redesign
 
-A draft of United States Legislative Markup in XHTML, for Acts of Congress and the United States Code. The working name is USLM-H, version 0.1.
+A draft of United States Legislative Markup in XHTML, for Acts of Congress and the United States Code. The working name is USLM-H, version 0.2.
 
-- Every level of a law is a `<section>`, with its kind in one attribute, `data-law`, and its citation path as its `id`: section 4(a)(2)(B) is `id="s4/a/2/B"`.
+- Each part of a law is a custom element with one prefix for Acts and the Code: `<uslm-chapter>`, `<uslm-section>`, `<uslm-clause>`. HTML elements are used for paragraphs, headings, links, quotations, tables and lists.
+- The `id` of a level is its citation: section 4(a)(2)(B) is `id="s4/a/2/B"`.
 - Text before, in and after a list is `p`. `chapeau`, `content` and `continuation` are removed.
 - Amending instructions are operations, with a target, the words struck and the words inserted.
+- A table of contents is a nested list of links.
 - Layout is in style sheets.
 
 ## Contents
@@ -12,7 +14,9 @@ A draft of United States Legislative Markup in XHTML, for Acts of Congress and t
 | | |
 |---|---|
 | [docs/spec.md](docs/spec.md) | the format |
-| [docs/citation-analysis.md](docs/citation-analysis.md) | how statutes cite and amend, with counts |
+| [docs/citation-analysis.md](docs/citation-analysis.md) | how statutes cite and amend, with counts, and what the format has for each kind of language |
+| [docs/text-elements.md](docs/text-elements.md) | `chapeau`, `content` and `continuation`: what they hold and whether they are needed |
+| [docs/tables-of-contents.md](docs/tables-of-contents.md) | the tables of contents in Acts and the Code, and one structure for them |
 | [docs/uslm-removals.md](docs/uslm-removals.md) | the markup removed from USLM |
 | [docs/uslm-elements.md](docs/uslm-elements.md) | each of the 249 USLM 2.1.0 elements and its replacement |
 | [docs/conversion.md](docs/conversion.md) | conversion to and from USLM, and its losses |
@@ -31,6 +35,7 @@ Python 3.11 or later, with `lxml` and `pytest`.
 python -m pytest
 python -m uslmh check examples/*.xhtml
 python -m uslmh find examples/usc-t16-s45f.xhtml s45f/c/5
+python -m uslmh read examples/usc-t18-s1030.xhtml s1030/a/2/B
 bash analysis/fetch.sh              # the corpus, into data/
 python analysis/round_trip.py       # analysis/results/round-trip.json
 ```

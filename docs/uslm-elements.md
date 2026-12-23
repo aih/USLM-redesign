@@ -8,14 +8,14 @@ at Large, the Code in USLM 1 and the Code in USLM 2; [citation-analysis.md](cita
 
 | USLM | XHTML form | Scanned | Converted | Code 1.x | Code 2.x |
 |---|---|--:|--:|--:|--:|
-| `pLaw`, `statute` | `article[data-law=act]` | 8,717 | 686 | 0 | 0 |
-| `uscDoc` | `article[data-law=code]` | 0 | 0 | 5 | 3 |
-| `resolution`, `constitutionalAmendment` | `article[data-law=resolution]` | 496 | 76 | 0 | 0 |
-| `statuteCompilation`, `compiledAct` | `article[data-law=compilation]` | 0 | 0 | 0 | 0 |
-| `presidentialDoc` | `article[data-law=presidential-document]` | 826 | 660 | 0 | 0 |
-| `bill` | `article[data-law=bill]`; the text of the bill is covered, its stage and sponsor data is out of scope | 0 | 0 | 0 | 0 |
+| `pLaw`, `statute` | `uslm-doc[type=act]` | 8,717 | 686 | 0 | 0 |
+| `uscDoc` | `uslm-doc[type=code]` | 0 | 0 | 5 | 3 |
+| `resolution`, `constitutionalAmendment` | `uslm-doc[type=resolution]` | 496 | 76 | 0 | 0 |
+| `statuteCompilation`, `compiledAct` | `uslm-doc[type=compilation]` | 0 | 0 | 0 | 0 |
+| `presidentialDoc` | `uslm-doc[type=presidential-document]` | 826 | 660 | 0 | 0 |
+| `bill` | `uslm-doc[type=bill]`; the text of the bill is covered, its stage and sponsor data is out of scope | 0 | 0 | 0 | 0 |
 | `meta` | `head`: `title`, `link[rel=canonical]`, `meta[name]` | 10,106 | 1,433 | 5 | 3 |
-| `preface`, `main` | removed; `header` holds the front matter and the levels are children of `article` | 19,619 | 2,807 | 5 | 3 |
+| `preface`, `main` | removed; `header` holds the front matter and the levels are children of `uslm-doc` | 19,619 | 2,807 | 5 | 3 |
 | `backMatter` | `footer` | 46 | 40 | 0 | 0 |
 | `document`, `lawDoc` | removed; a generic wrapper | 7 | 0 | 0 | 0 |
 | `statutesAtLarge`, `collection`, `component`, `volume`, `publicLaws`, `privateLaws`, `concurrentResolutions`, `presidentialDocs`, `reorganizationPlans` | removed; one file is one law, and a volume is a list of links | 10,180 | 1,461 | 0 | 0 |
@@ -24,59 +24,59 @@ at Large, the Code in USLM 1 and the Code in USLM 2; [citation-analysis.md](cita
 
 | USLM | XHTML form | Scanned | Converted | Code 1.x | Code 2.x |
 |---|---|--:|--:|--:|--:|
-| `citableAs`, `docNumber`, `congress`, `session`, `type`, `docPart`, `docPublicationName`, `approvedDate`, `property`, `currentThroughPublicLaw`, `docReleasePoint`, `popularName`, `startingPage`, `endingPage`, `startingProvision`, `endingProvision`, `provisionRange` | `meta[name]` in `head`, or derived from `data-doc`; printed ones are text in `header` | 81,838 | 8,964 | 20 | 9 |
+| `citableAs`, `docNumber`, `congress`, `session`, `type`, `docPart`, `docPublicationName`, `approvedDate`, `property`, `currentThroughPublicLaw`, `docReleasePoint`, `popularName`, `startingPage`, `endingPage`, `startingProvision`, `endingProvision`, `provisionRange` | `meta[name]` in `head`, or derived from `path`; printed ones are text in `header` | 81,838 | 8,964 | 20 | 9 |
 | `processedBy`, `processedDate`, `createdDate` | `meta[name]` | 18,292 | 1,944 | 0 | 6 |
-| `citableAsShortTitle`, `containsShortTitle` | derived from `cite[data-law=short-title]` | 0 | 0 | 0 | 0 |
+| `citableAsShortTitle`, `containsShortTitle` | derived from `uslm-short-title` | 0 | 0 | 0 | 0 |
 | `inlinePropertyElement`, `metaElement`, `set` | removed; abstract or generic | 0 | 0 | 0 | 0 |
 
 ## Levels
 
 | USLM | XHTML form | Scanned | Converted | Code 1.x | Code 2.x |
 |---|---|--:|--:|--:|--:|
-| `title`, `subtitle`, `part`, `subpart`, `division`, `subdivision`, `chapter`, `subchapter`, `article`, `subarticle`, `section`, `subsection`, `paragraph`, `subparagraph`, `clause`, `subclause`, `item`, `subitem`, `subsubitem` | `section[data-law=…]` with the same word | 302,371 | 192,438 | 320,992 | 80,677 |
-| `level` | `section[data-law=level]` | 9,500 | 800 | 240 | 29 |
-| `courtRules`, `courtRule` | `section[data-law=rule]` | 0 | 0 | 0 | 0 |
-| `reorganizationPlan` | `section[data-law=plan]` | 27 | 0 | 0 | 0 |
-| `appropriations` | `section[data-law=appropriation]`, nested, with an id from its heading; `@level` is the nesting | 10,693 | 4,393 | 0 | 0 |
-| `preliminary` | `section[data-law=level]` | 0 | 0 | 0 | 0 |
-| `num` | `span[data-law=num]`; `@value` is the last step of the level's id | 294,576 | 191,048 | 325,047 | 81,783 |
+| `title`, `subtitle`, `part`, `subpart`, `division`, `subdivision`, `chapter`, `subchapter`, `article`, `subarticle`, `section`, `subsection`, `paragraph`, `subparagraph`, `clause`, `subclause`, `item`, `subitem`, `subsubitem` | `uslm-…` with the same word | 302,371 | 192,438 | 320,992 | 80,677 |
+| `level` | `uslm-level` | 9,500 | 800 | 240 | 29 |
+| `courtRules`, `courtRule` | `uslm-rule` | 0 | 0 | 0 | 0 |
+| `reorganizationPlan` | `uslm-plan` | 27 | 0 | 0 | 0 |
+| `appropriations` | `uslm-appropriation`, nested, with an id from its heading; `@level` is the nesting | 10,693 | 4,393 | 0 | 0 |
+| `preliminary` | `uslm-level` | 0 | 0 | 0 | 0 |
+| `num` | `uslm-num`; `@value` is the last step of the level's id | 294,576 | 191,048 | 325,047 | 81,783 |
 | `heading` | `h1` to `h6` | 117,638 | 87,308 | 207,224 | 53,722 |
 | `subheading`, `headingText` | text of the heading | 2,972 | 3,377 | 0 | 0 |
 | `chapeau`, `content`, `continuation` | removed; `p`, and position says which it is | 275,058 | 173,419 | 287,165 | 70,928 |
 | `text` | removed; `p` | 0 | 0 | 0 | 0 |
-| `crossHeading` | `p[data-law=cross-heading]` | 0 | 0 | 0 | 11 |
-| `appendix`, `schedule` | `section[data-law=level]` with its heading | 0 | 4 | 0 | 0 |
+| `crossHeading` | `uslm-cross-heading` | 0 | 0 | 0 | 11 |
+| `appendix`, `schedule` | `uslm-level` with its heading | 0 | 4 | 0 | 0 |
 
 ## Front and end matter of a law
 
 | USLM | XHTML form | Scanned | Converted | Code 1.x | Code 2.x |
 |---|---|--:|--:|--:|--:|
-| `longTitle`, `docTitle`, `officialTitle` | `p[data-law=long-title]` | 29,057 | 3,598 | 0 | 0 |
-| `enactingFormula` | `p[data-law=enacting]` | 10,165 | 646 | 0 | 0 |
-| `resolvingClause` | `p[data-law=resolving]` | 1,028 | 115 | 0 | 0 |
+| `longTitle`, `docTitle`, `officialTitle` | `uslm-long-title` | 29,057 | 3,598 | 0 | 0 |
+| `enactingFormula` | `uslm-enacting` | 10,165 | 646 | 0 | 0 |
+| `resolvingClause` | `uslm-resolving` | 1,028 | 115 | 0 | 0 |
 | `preamble`, `recital` | `p` before the resolving clause | 3,627 | 298 | 0 | 0 |
-| `action`, `actionDescription` | `p[data-law=approved]` | 18,371 | 1,524 | 0 | 0 |
-| `signatures`, `signature`, `signatureDate`, `autograph`, `name`, `role`, `affiliation`, `notation`, `attestation`, `endorsement` | `p[data-law=signature]` | 8,143 | 1,923 | 836 | 100 |
+| `action`, `actionDescription` | `uslm-approved` | 18,371 | 1,524 | 0 | 0 |
+| `signatures`, `signature`, `signatureDate`, `autograph`, `name`, `role`, `affiliation`, `notation`, `attestation`, `endorsement` | `uslm-signature` | 8,143 | 1,923 | 836 | 100 |
 | `enrolledDateline` | `p` | 29 | 4 | 0 | 0 |
-| `legislativeHistory` | `aside[data-law=note]` with `data-topic` | 1,317 | 681 | 0 | 0 |
+| `legislativeHistory` | `uslm-note` with `topic` | 1,317 | 681 | 0 | 0 |
 
 ## Text
 
 | USLM | XHTML form | Scanned | Converted | Code 1.x | Code 2.x |
 |---|---|--:|--:|--:|--:|
 | `p` | `p` | 184,834 | 46,914 | 253,482 | 30,547 |
-| `inline`, `span` | removed where it only carries `@class` or `@style`; `span[data-law=sc]` where it says small capitals | 125,364 | 85,765 | 38,454 | 35,592 |
+| `inline`, `span` | removed where it only carries `@class` or `@style`; `uslm-sc` where it says small capitals | 125,364 | 85,765 | 38,454 | 35,592 |
 | `b`, `i`, `sub`, `sup`, `br`, `img`, `figure`, `figCaption` | the HTML element of the same name | 101,423 | 17,860 | 37,381 | 7,351 |
 | `center` | removed; the style sheet | 0 | 0 | 0 | 0 |
 | `ref` | `a[href]` | 50,232 | 40,047 | 445,161 | 1,321 |
 | `term` | `dfn` | 0 | 7,322 | 0 | 0 |
-| `shortTitle` | `cite[data-law=short-title]` | 1,147 | 801 | 0 | 0 |
+| `shortTitle` | `uslm-short-title` | 1,147 | 801 | 0 | 0 |
 | `date` | `time[datetime]` | 6,902 | 2,308 | 160,624 | 0 |
-| `proviso` | `span[data-law=proviso]` | 13,806 | 8,349 | 20 | 3 |
+| `proviso` | `uslm-proviso` | 13,806 | 8,349 | 20 | 3 |
 | `quotedText` | `q` | 39,322 | 26,698 | 0 | 0 |
 | `quotedContent` | `blockquote` around levels or blocks, `q` around words | 14,187 | 7,444 | 16,332 | 2,401 |
-| `amendingAction` | `span[data-law=op]`, holding the verb and its operands | 0 | 46,323 | 0 | 0 |
-| `addedText`, `deletedText`, `ins`, `del` | `span[data-law=op]` in an instruction; a marked-up comparison of two texts is `ins` and `del` | 0 | 0 | 0 | 0 |
+| `amendingAction` | `uslm-op`, holding the verb and its operands | 0 | 46,323 | 0 | 0 |
+| `addedText`, `deletedText`, `ins`, `del` | `uslm-op` in an instruction; a marked-up comparison of two texts is `ins` and `del` | 0 | 0 | 0 | 0 |
 | `qualifier` | text | 0 | 0 | 0 | 0 |
 | `block`, `marker`, `line` | removed; `p`, or an `id` on the element | 1,323 | 0 | 0 | 0 |
 | `elided` | text | 81 | 7 | 0 | 0 |
@@ -88,13 +88,13 @@ at Large, the Code in USLM 1 and the Code in USLM 2; [citation-analysis.md](cita
 
 | USLM | XHTML form | Scanned | Converted | Code 1.x | Code 2.x |
 |---|---|--:|--:|--:|--:|
-| `notes` | `aside[data-law=notes]` | 10 | 1 | 14,396 | 5,110 |
-| `note`, `statutoryNote`, `editorialNote`, `changeNote`, `uscNote`, `effectiveDateNote`, `drafterNote`, `editionNote`, `organizationNote`, `citationNote`, `explanationNote`, `findingAidsNote` | `section[data-law=note][data-topic]` | 3,533 | 1,110 | 78,355 | 18,548 |
-| `footnote`, `endnote` | `aside[data-law=footnote]` | 880 | 103 | 0 | 1,051 |
-| `referenceMarker` | `a[data-law=footnote-ref]` | 1,135 | 0 | 0 | 0 |
-| `sidenote` | `aside[data-law=sidenote]` | 111,128 | 28,824 | 0 | 0 |
-| `sourceCredit`, `authority`, `source` | `footer[data-law=source-credit]` | 833 | 495 | 13,529 | 5,724 |
-| `page` | `span[data-law=page][data-page]`, empty | 35,277 | 15,445 | 0 | 0 |
+| `notes` | `uslm-notes` | 10 | 1 | 14,396 | 5,110 |
+| `note`, `statutoryNote`, `editorialNote`, `changeNote`, `uscNote`, `effectiveDateNote`, `drafterNote`, `editionNote`, `organizationNote`, `citationNote`, `explanationNote`, `findingAidsNote` | `uslm-note[topic]` | 3,533 | 1,110 | 78,355 | 18,548 |
+| `footnote`, `endnote` | `uslm-footnote` | 880 | 103 | 0 | 1,051 |
+| `referenceMarker` | `a[role=doc-noteref]` | 1,135 | 0 | 0 | 0 |
+| `sidenote` | `uslm-sidenote` | 111,128 | 28,824 | 0 | 0 |
+| `sourceCredit`, `authority`, `source` | `uslm-source-credit` | 833 | 495 | 13,529 | 5,724 |
+| `page` | `uslm-page[label]`, empty | 35,277 | 15,445 | 0 | 0 |
 | `centerRunningHead`, `leftRunningHead`, `rightRunningHead`, `slugLine`, `ear`, `endMarker` | removed; the page layout | 1,168 | 436 | 0 | 0 |
 | `starPrint` | text | 0 | 1 | 0 | 0 |
 
@@ -103,15 +103,15 @@ at Large, the Code in USLM 1 and the Code in USLM 2; [citation-analysis.md](cita
 | USLM | XHTML form | Scanned | Converted | Code 1.x | Code 2.x |
 |---|---|--:|--:|--:|--:|
 | `table` | `table` | 2,495 | 305 | 856 | 802 |
-| `layout`, `header`, `row`, `column` | `table[data-law=columns]` | 3,210 | 0 | 38,680 | 0 |
+| `layout`, `header`, `row`, `column` | `table[role=presentation]` | 3,210 | 0 | 38,680 | 0 |
 | `list`, `listItem`, `listContent`, `listHeading` | `ul` and `li`; a numbered list item that is cited is a level | 45,967 | 1,391 | 0 | 646 |
-| `toc` | `nav[data-law=contents]` | 1,949 | 947 | 1,003 | 259 |
-| `referenceItem`, `headingItem`, `groupItem` | `li`, with `data-level` | 161,069 | 31,305 | 0 | 7,078 |
-| `designator` | `span[data-law=num]` | 157,219 | 29,692 | 0 | 7,078 |
-| `label`, `target` | text of the `a`, and `span[data-law=page-number]` | 197,455 | 36,871 | 0 | 7,353 |
-| `index`, `tableOfTitlesAndChapters`, `listOfAgencies`, `listOfSectionsAffected`, `listOfBillsEnacted`, `listOfPublicLaws`, `listOfPrivateLaws`, `listOfConcurrentResolutions`, `listOfProclamations`, `popularNameIndex`, `subjectIndex` | `nav[data-law=contents]` in a document of its own | 189 | 51 | 0 | 0 |
+| `toc` | `uslm-toc` | 1,949 | 947 | 1,003 | 259 |
+| `referenceItem`, `headingItem`, `groupItem` | `li`, with `data-kind`; the entries under a group are an `ol` in its `li`; a column heading is `uslm-toc-head` | 161,069 | 31,305 | 0 | 7,078 |
+| `designator` | `uslm-num` | 157,219 | 29,692 | 0 | 7,078 |
+| `label`, `target` | text of the `a`, and `uslm-locator` | 197,455 | 36,871 | 0 | 7,353 |
+| `index`, `tableOfTitlesAndChapters`, `listOfAgencies`, `listOfSectionsAffected`, `listOfBillsEnacted`, `listOfPublicLaws`, `listOfPrivateLaws`, `listOfConcurrentResolutions`, `listOfProclamations`, `popularNameIndex`, `subjectIndex` | `uslm-toc` in a document of its own | 189 | 51 | 0 | 0 |
 | `coverTitle`, `coverText`, `firstPageHeading`, `firstPageSubheading` | removed; the volume's cover | 144 | 30 | 0 | 0 |
-| `editorialContent` | `aside[data-law=note]` | 1 | 0 | 0 | 0 |
+| `editorialContent` | `uslm-note` | 1 | 0 | 0 | 0 |
 
 ## Other document types, not covered
 

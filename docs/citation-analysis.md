@@ -85,13 +85,74 @@ In the converted volumes the commonest shape is a deletion and an insertion of q
 | “in the flush matter following paragraph (4)” | `:after(4)` |
 | “the second clause (iv) (relating to analysis)” | `/iv~2` |
 | “the fourth undesignated paragraph under the heading ‘International Boundary …’” | `:under(international-boundary-…):p(4)` |
-| “by striking ‘X’ and inserting ‘Y’” | `span[data-op=replace]` with `q[data-law=old]` and `q[data-law=new]` |
-| “and inserting the following subclause” | `data-op="insert"` and `blockquote[data-law=new]` with the subclause marked as a level |
-| “by redesignating paragraphs (2) and (3) as paragraphs (3) and (4)” | `data-op="redesignate"` with `a[data-law=old]` and `a[data-law=new]` |
-| “each place it appears” | `data-count="all"` |
-| “all that follows through ‘Z’” | `q[data-law=through]` |
+| “by striking ‘X’ and inserting ‘Y’” | `uslm-op[type=replace]` with a `q` in `uslm-old` and a `q` in `uslm-new` |
+| “and inserting the following subclause” | `uslm-op[type=insert]`, then `uslm-new` with a `uslm-subclause` in it |
+| “by redesignating paragraphs (2) and (3) as paragraphs (3) and (4)” | `uslm-op[type=redesignate]` with an `a` in `uslm-old` and in `uslm-new` |
+| “each place it appears” | `count="all"` |
+| “all that follows through ‘Z’” | a `q` in `uslm-through` |
 
-A clause of a sentence that has no designator (“the last clause”) has no step of its own. The pattern finds 25 in the four groups.
+## Does the design cover the language?
+
+The table takes each kind of language in turn. *Tested* means the converter writes the form and a count below or in the round trip checks it. *Form only* means the schema has a place for it and the converter does not fill it. The counts for the language are all four groups together unless the row says otherwise, and rows overlap. [`citation-coverage.json`](../analysis/results/citation-coverage.json) has the new ones by group.
+
+| Language | Count | Form | State |
+|---|--:|---|---|
+| A designated provision: “section 5(b)(1)” | 414,831 | path in `href`; `id` of the level | tested where the source has a reference |
+| Relative: “paragraph (1)” with no section named, in the Code | 68,674 | none; read from the place | tested: 67,490 resolve by climbing the levels |
+| Several provisions: “paragraphs (1) and (3)” | 46,804 | one `a` for each | form only |
+| A range: “sections 3 through 9” | 5,744 | `data-through` | tested in redesignations; form only elsewhere |
+| “Such section”, “said Act” | 23,764 | `a` to the provision meant | form only |
+| Matter before or after a numbered provision | 1,615 in the Acts | `:lead`, `:after(n)`, `:tail` | tested |
+| A sentence by number | 4,375 in the Acts | `:sentence(n)` | tested |
+| A heading | 6,329 in the Acts | `:heading` | tested |
+| An entry in a table of contents | 1,620 in the Acts | `:toc(s101)` | form and lookup tested; the converter does not set it as a target |
+| Matter under a heading of appropriations | 1,891 in the Acts | `:under(…)` | tested as an `id`; form only as a target |
+| A note of the Code | 5,652 in the converted volumes | `:note` | tested |
+| A version: “as in effect on the day before …” | 1,593 | `@` and a date on the path | form only |
+| A version: “as amended by section 5” | 5,097 | a link for each provision named | the relation is not marked |
+| “The amendments made by section 5” | 4,616 | a link to section 5, whose `uslm-op` elements are the amendments | form only |
+| “Section 5 (other than subsection (b))” | 738 | a link for each | the exception is not marked |
+| A table, row or column | 685 | `:table(n)`, `:row(n)` | form only; no step for a column |
+| A page and line of a bill | 35 | the page mark | no step for a line |
+| “The last clause”, where clauses have no designator | 22 | the smallest provision with a number, and the words quoted | no step |
+| A regulation | 1,664 | `/us/cfr/t47/s73.622` | the source's path, kept |
+| The Constitution | 102 | `/us/cons/aIII`, `/us/cons/amd14` | the source's path, kept |
+| An executive order or reorganization plan | 606 | | no path form is set |
+| A rule of court | 103 | | no path form is set |
+| “Any successor provision”, “State law” | 368; 3,131 | none | names no one provision |
+
+### Parts with no number, looked up in the Code
+
+Targets of the 2010 to 2023 operations that name a part, looked up with `uslmh/find.py` in titles 5, 15, 18, 26 and 42 as they now stand:
+
+| Step | Targets | The provision is in the Code | The part is in the provision |
+|---|--:|--:|--:|
+| `:lead` | 225 | 214 | 200 |
+| `:sentence(n)` | 112 | 110 | 88 |
+| `:heading` | 104 | 102 | 102 |
+| `:after(n)` | 27 | 27 | 21 |
+
+The amendments themselves, and later laws, removed some of the sentences and lists.
+
+### Operations with no target
+
+9,561 of 24,648 operations get no target from the converter. The form can hold one in each case.
+
+| The instruction names | Operations |
+|---|--:|
+| an Act by name, with no public law number or Code section: “Section 308(a) of the Congressional Budget Act of 1974” | 5,149 |
+| nothing the rules read, such as an abbreviation: “Section 256(a) of BBEDCA” | 2,926 |
+| an antecedent: “such section”, “such Act” | 1,323 |
+| several provisions at once: “are each amended” | 163 |
+
+An index from the names of Acts to their numbers would supply most of the first two rows. A drafter's tool knows the target when the text is written.
+
+### Changes made to the design from this check
+
+- A path can carry a date (`@2013-05-02`), the form in section 13 of the USLM User Guide.
+- `target` can hold several paths.
+- `:table(n)` and `:row(n)` were added.
+- `:note` applies to a title and to a provision below a section, as well as to a section.
 
 ## Checking targets against the Code
 

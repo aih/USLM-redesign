@@ -15,23 +15,25 @@ python -m uslmh find s45f.xhtml s45f/c/5
 
 | | Sections | The same | Size against USLM |
 |---|--:|--:|--:|
-| Statutes at Large, scanned | 42,152 | 41,571 (98.6%) | −18% |
-| Statutes at Large, converted | 14,745 | 14,626 (99.2%) | −39% |
-| Code, USLM 1 | 15,908 | 15,764 (99.1%) | −24% |
-| Code, USLM 2 | 6,417 | 6,398 (99.7%) | −30% |
-| All | 79,222 | 78,359 (98.9%) | −26% |
+| Statutes at Large, scanned | 42,152 | 41,573 (98.6%) | −21% |
+| Statutes at Large, converted | 14,745 | 14,641 (99.3%) | −41% |
+| Code, USLM 1 | 15,908 | 15,764 (99.1%) | −27% |
+| Code, USLM 2 | 6,417 | 6,398 (99.7%) | −33% |
+| All | 79,222 | 78,376 (98.9%) | −29% |
 
-79,221 of the 79,222 are valid against `schema/uslm-h.rng`. The comparison leaves out white space, tables of contents other than their words, and what the next section lists. The front matter of a whole law is compared for the three laws in `examples/` only.
+79,221 of the 79,222 are valid against `schema/uslm-h.rng`. The comparison leaves out white space and what the next section lists. The front matter of a whole law is compared for the three laws in `examples/` only.
 
-The 863 that differ:
+`analysis/contents_round_trip.py` does the same for all 4,158 `toc` elements, the ones at the head of a chapter or title included. All of them return the same words in the same order.
+
+The 846 sections that differ:
 
 | Part | Sections |
 |---|--:|
-| Levels: in the USLM 2 titles, bracketed editor’s text set directly in a level | 415 |
-| Quotations | 265 |
+| Levels: in the scanned volumes, text named otherwise than by its position; in the Code, bracketed editor’s text that USLM puts outside the text elements | 415 |
+| Quotations | 255 |
 | Page marks | 156 |
-| References | 39 |
-| Marginal notes, footnotes, verbs, notes | 26 |
+| References | 25 |
+| Tables of contents, marginal notes, verbs, notes | 29 |
 
 A section can be in more than one row.
 
@@ -49,8 +51,9 @@ A section can be in more than one row.
 ## What a conversion from USLM adds
 
 - The `id` of each level from its printed number.
+- The nesting of a flat table of contents, from the order of its entries, and a link from each entry to its level.
 - The word `:note` on a reference whose text says “note”.
-- Operations, by rule, from the verbs USLM marks. In the 2010 to 2023 volumes there are 24,648, of which 15,088 (61%) get a target. The scanned volumes and the Code mark no verbs and get none.
+- Operations, by rule, from the verbs USLM marks. In the 2010 to 2023 volumes there are 24,648, of which 15,087 (61%) get a target. The scanned volumes and the Code mark no verbs and get none.
 
 A target read by rule needs review before it is used to change a law. [citation-analysis.md](citation-analysis.md) has the check against the Code.
 

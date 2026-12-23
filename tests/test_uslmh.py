@@ -49,14 +49,14 @@ def test_designator(printed, value):
 
 
 @pytest.mark.parametrize("name, path, begins", [
-    ("usc-t16-s45f", "/us/usc/t16/s45f/c/5", "(5)If any individual tract"),
+    ("usc-t16-s45f", "/us/usc/t16/s45f/c/5", "(5) If any individual tract"),
     ("usc-t16-s45f", "s45f/c/2:sentence(last)", "Except for so much of the property"),
     ("usc-t18-s1030", "s1030/a:tail", "shall be punished as provided in subsection (c)"),
-    ("usc-t18-s1030", "s1030:term(protected-computer)", "(2)the term “protected computer” means a computer"),
+    ("usc-t18-s1030", "s1030:term(protected-computer)", "(2) the term “protected computer” means a computer"),
     ("pl-111-144", "s2/b:lead", "Section 4004(e)(1) of the Supplemental"),
     ("pl-118-34", "s1:toc(s101)", "Sec. 101."),
     ("pl-118-34", "s1:toc(tII)", "TITLE II—"),
-    ("pl-118-34", "tI/s101/c/2", "(2)then reduce by 56 percent"),
+    ("pl-118-34", "tI/s101/c/2", "(2) then reduce by 56 percent"),
 ])
 def test_find(name, path, begins):
     hit = find(doc(name), path)

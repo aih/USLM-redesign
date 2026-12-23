@@ -2,33 +2,54 @@
 
 [spec.md](spec.md) describes the format. The measurements cited here are in [citation-analysis.md](citation-analysis.md).
 
-## Standard elements with `data-law`
+## Custom elements
 
-Three ways to write USLM's vocabulary in HTML were compared.
+Version 0.1 wrote every level as `<section data-law="…">`. Version 0.2 uses an element for each concept of the law that HTML does not have. HTML keeps the ones it has: paragraphs, headings, links, quotations, tables, lists.
 
-| | USLM element names in the XHTML namespace | Custom elements (`<usc-chapter>`) | HTML elements with `data-law` |
+The [HTML standard](https://html.spec.whatwg.org/multipage/custom-elements.html) requires a hyphen in the name of a custom element. An element with such a name is valid without a script, and HTML will not define one of its own by the same name.
+
+A custom element has no role for a screen reader. An HTML `section` without a label has none either, so the levels lose nothing by the change. Headings, links, tables and quotations are HTML's and keep their roles.
+
+## One prefix
+
+Three ways to name the elements were compared.
+
+| | `<chapter>` | `<usc-chapter>`, `<act-chapter>` | `<uslm-chapter>` |
 |---|---|---|---|
-| `title`, `section`, `article`, `header`, `label`, `meta`, `source`, `main`, `figure` | mean something else in HTML; `title` in `body` switches the HTML parser to text | free of clashes | HTML's own meaning |
-| `chapter`, `paragraph`, `clause` | unknown elements, inline by default | valid | not needed |
-| `p` with a table or a list inside | the HTML parser closes the `p` | same | the text is split, with `data-cont` |
-| Screen readers, outline, reader mode, search engines | no roles | no roles unless added | headings, regions, links, tables, quotations |
-| Editing with HTML tools | breaks | partial | works |
+| Valid in HTML | no: an unknown element, with a name HTML could take later | yes | yes |
+| The whole vocabulary can follow the rule | no: `title`, `section`, `article`, `header`, `label`, `meta` and `source` mean something else in HTML | yes | yes |
+| A Code section quoted in an Act | the same element | which prefix applies: the document's, or the quoted law's | the same element |
+| Style sheets, checkers, converters | one set | one set for each prefix | one set |
+| A new kind of document | nothing to add | a new prefix for every level | a new value of `type` |
 
-A second namespace inside XHTML has no clash, and loses the browser's behavior for headings, links and tables. It also cannot be served as `text/html`.
+A second namespace (`<uslm:chapter>`) has no clash in XML. An HTML parser does not read namespaces, and gives an element whose name is the whole string `uslm:chapter`.
 
-USLM elements that share a name with an HTML element: `meta`, `label`, `main`, `header`, `p`, `br`, `img`, `figure`, `figCaption`, `b`, `i`, `sub`, `sup`, `del`, `ins`, `span`, `title`, `article`, `section`, `source`. `table` is already HTML's in USLM.
+The levels of Acts and the Code are the same. All 16 kinds of level in the Code titles read occur in Acts too ([`level-kinds.json`](../analysis/results/level-kinds.json)):
 
-`class` was not used for the legal kind because host pages, style frameworks and editors add and rename classes. `role` was not used because its values are fixed by ARIA; the USLM User Guide's HTML mapping, which writes the element name in `role`, produces invalid ARIA. [LegalHTML](https://2023.eswc-conferences.org/wp-content/uploads/2023/05/paper_Stellato_2023_LegalHTML.pdf) reaches a similar split with customized built-in elements (`is="lh-…"`), which need a script and which [Safari does not implement](https://caniuse.com/mdn-api_customelementregistry_builtin_element_support). The HTML standard describes `data-*` as private to a page or application; a published version of this format could register an attribute or use RDFa's `typeof` with the same values.
+| Level | Acts | Quoted in Acts | Code |
+|---|--:|--:|--:|
+| Chapter | 576 | 163 | 892 |
+| Section | 59,010 | 7,849 | 22,325 |
+| Subsection | 68,948 | 26,809 | 54,540 |
+| Paragraph | 109,458 | 51,728 | 108,886 |
+| Subparagraph | 56,135 | 43,237 | 91,038 |
+| Clause | 16,165 | 21,897 | 47,669 |
 
-## One element for every level
+A level of an Act becomes a level of the Code when it is codified or executed as an amendment, and keeps its element under one prefix. What does differ is in the kind of document: source credits and editorial notes in the Code, enacting clauses and marginal notes in Acts. Those have elements of their own, and `uslm-doc[type]` says which document it is. A profile of the schema for each `type` can forbid the others.
 
-The law treats the levels alike: each has a number, perhaps a heading, text, and levels of the next kind. The kind matters for citation, and `data-law` states it. One element means one rule for display, one for reading a path, and one for converting.
+## An element for each level
+
+The kind of level is the element's name, so a selector, a query and an editor's list of tags all show it. The content of every level is the same in the schema: a number, a heading, text, and levels. The schema does not fix which level can stand in which, because the law does not: section 101 can be in a title, a subtitle or a part, and a paragraph can be directly in a section.
+
+`class` was not used for the legal kind because host pages, style frameworks and editors add and rename classes. [LegalHTML](https://2023.eswc-conferences.org/wp-content/uploads/2023/05/paper_Stellato_2023_LegalHTML.pdf) uses customized built-in elements (`is="lh-…"`), which need a script and which [Safari does not implement](https://caniuse.com/mdn-api_customelementregistry_builtin_element_support).
 
 ## No `chapeau`, `content`, `continuation`
 
-In the corpus 804,281 of 804,509 text blocks carry the name their position gives. The names therefore add nothing to the tree, and they make an edit in one place (adding a first subparagraph) change the markup of another (the text before it).
+Position gives the name in 751,120 of 751,345 text blocks, and the law speaks of “the matter preceding paragraph (1)”, never of a chapeau. [text-elements.md](text-elements.md) is the analysis.
 
-The words still matter to a citation: “the matter preceding subparagraph (A)”. The paths `:lead`, `:after(n)` and `:tail` name the same places from the structure.
+## Tables of contents
+
+The four structures in the files become one nested list, with the printed words kept. [tables-of-contents.md](tables-of-contents.md) is the analysis.
 
 ## `id` as the citation
 
@@ -40,7 +61,7 @@ Sections are named without the title or division above them because the law cite
 
 ## Operations
 
-USLM's `amendingAction` marks the verb alone, 46,323 times in the converted volumes. A program has to work out which quotation each verb governs and which provision the words are struck from. The reading is stated once, in the file, by `span[data-law=op]`.
+USLM's `amendingAction` marks the verb alone, 46,323 times in the converted volumes. A program has to work out which quotation each verb governs and which provision the words are struck from. The reading is stated once, in the file, by `uslm-op`.
 
 Of the operations read by rule in the 2010 to 2023 volumes, about three in five have a target. The rest amend an Act that the file cites with no public law number or Code section, or in a way the rules do not read. A drafting tool knows the target when the text is written.
 

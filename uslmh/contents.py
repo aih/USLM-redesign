@@ -68,6 +68,9 @@ def entries(toc) -> list[dict]:
                 m = re.match(r"((?:sub)?(?:chapter|part|title|division)\s+\S+?)\s*[—-]\s*(.*)", t, re.I)
                 add(c, kind_of(t), None, next(iter(kids(c)), c), None, depth, group=True, stated=True,
                     num=designator(m[1]) if m else "", title=m[2] if m else t)
+            elif n == "headingItem" and (d := next(iter(kids(c)), None)) is not None and kind_of(words(d)) and len(words(d).split()) > 1:
+                # `Part VII. | Base Erosion and Anti-abuse Tax`: an entry, tagged as a heading.
+                add(c, kind_of(words(d)), d, next(iter(kids(c)[1:]), None), None, depth, group=True, stated=True)
             elif n in ("headingItem", "header"):
                 column[0] = kind_of(words(c)) or column[0]
                 out.append({"head": c})
@@ -85,7 +88,7 @@ def entries(toc) -> list[dict]:
                 link = next((r.get("href") for r in c.iter("{*}ref") if r.get("href")), None)
                 step = re.match(r"([a-z]+)(?=[0-9A-Z])", (link or "").rsplit("/", 1)[-1])
                 kind = c.get("role") or (None if re.match(r"[“\"]?\d", d) else kind_of(d))
-                kind = kind if kind in LEVEL else None
+                kind = kind if kind in LEVEL else "subsection" if d.startswith("(") else None
                 add(c, kind or (PATH.get(step[1]) if step else None) or column[0], cells.get("designator"), cells.get("label"),
                     cells.get("target"), depth, link=link, stated=kind is not None)
                 visit(c, depth + 1)  # 1 U.S.C. ch. 3 lists the subsections of its sections

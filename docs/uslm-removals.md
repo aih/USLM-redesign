@@ -4,14 +4,14 @@
 
 ## Text containers named by position
 
-`chapeau`, `content`, `continuation` and `text` become `p`. The position in the level gives the name in 804,281 of 804,509 blocks. 226 of the 228 others are in the scanned volumes.
+`chapeau`, `content`, `continuation` and `text` become `p`. The position in the level gives the name in 751,120 of 751,345 blocks. 224 of the 225 others are in the scanned volumes. [text-elements.md](text-elements.md) has the analysis.
 
 ## Repeated identifiers
 
 | Attribute | Occurrences | Replaced by |
 |---|--:|---|
 | `@id` (a GUID) | 680,012 | `@id` with the citation path |
-| `@identifier` | 394,607 | the same `@id`, under `article[data-doc]` |
+| `@identifier` | 394,607 | the same `@id`, under `uslm-doc[path]` |
 | `num/@value` | 888,624 `@value` in all | the last step of the path |
 | `@temporalId` | 0 | the same path |
 
@@ -21,7 +21,7 @@ The three USLM groups with `@id` spend 6.3, 17.0 and 6.3 MB on it.
 
 `@class` occurs 2,182,099 times and `@style` 1,816,304 times. Together they are 19.8% of the scanned files, 28.6% of the converted ones, and 15.0% and 15.4% of the Code. They hold typesetting instructions (`-uslm-lc:I580467`), indents, font sizes and leader dots. The style sheets take their place. Also removed: `@leaders`, `@leaderChar`, `@leaderAlign`, `@stubHierarchy`, `@verticalSpace`, `@blockStyle`, `@renderingPosition`, `@orientation`, `@addedDisplayStyle`, `@deletedDisplayStyle`, `center`, and `inline` where it has only a class.
 
-Small capitals that carry meaning inside other text stay as `span[data-law=sc]`.
+Small capitals that carry meaning inside other text stay as `uslm-sc`.
 
 ## The printed page
 
@@ -31,13 +31,17 @@ Small capitals that carry meaning inside other text stay as `span[data-law=sc]`.
 
 `main`, `preface`, `document`, `lawDoc`, `collection`, `component`, `block`, `listContent`, `docTitle`, `actionDescription`. The volume wrappers go with them, and a file holds one law.
 
+## Tables of contents
+
+`toc`, `index`, `tocItem`, `referenceItem`, `groupItem`, `headingItem`, `designator`, `label`, `target` and the `layout` rows that hold a table of contents become `uslm-toc` with a nested list. [tables-of-contents.md](tables-of-contents.md) has the analysis.
+
 ## Duplicate note types
 
 Eleven note elements (`statutoryNote`, `editorialNote`, `changeNote` and others) become `note` with a topic. `editorialNote`, `organizationNote` and `explanationNote` occur 232 times together, the other eight never.
 
 ## Attributes with no occurrence
 
-`@pos`, `@posText`, `@posCount`, `@portion`, `@partial`, `@scope`, `@inEffect`, `@startPeriod`, `@endPeriod`, `@relativeTo`, `@brief`, `@summary`, `@draftingTip`, `@codificationTip`, `@changed`, `@sortOrder` and others: 83 are declared, and `uslm-census.json` has the counts. The position attributes are replaced by `data-pos`, `data-count` and the colon steps. Effective periods are left for a later version.
+`@pos`, `@posText`, `@posCount`, `@portion`, `@partial`, `@scope`, `@inEffect`, `@startPeriod`, `@endPeriod`, `@relativeTo`, `@brief`, `@summary`, `@draftingTip`, `@codificationTip`, `@changed`, `@sortOrder` and others: 83 are declared, and `uslm-census.json` has the counts. The position attributes are replaced by `pos`, `count` and the colon steps. Effective periods are left for a later version.
 
 ## Elements of other documents
 
