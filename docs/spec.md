@@ -110,6 +110,7 @@ Citations name parts that have no number of their own. A path names one with a s
 | the item relating to section 101 in the table of contents | `:toc(s101)` |
 | the second row of the table | `:table(1):row(2)` |
 | 42 U.S.C. 1983 note; 51 U.S.C. note | `/us/usc/t42/s1983:note`, `/us/usc/t51:note` |
+| the note headed “Short Title” | `/us/usc/t42/s1983:note(short-title)` |
 
 Steps combine: `s4/a:lead:sentence(2)`. `python -m uslmh find FILE PATH` prints the text at a path. `python -m uslmh read FILE PATH` prints a provision with the lead-in of each level above it and the text that closes each list.
 
@@ -117,7 +118,15 @@ Steps combine: `s4/a:lead:sentence(2)`. `python -m uslmh find FILE PATH` prints 
 
 ### A version of a provision
 
-A date after `@` names the version in effect on that date, as in USLM: `/us/usc/t5/s1/a@2013-05-02`. A path without one is read in the context of the document. Section 7 “as in effect on the day before the date of enactment of this Act” is a link to the path with that date.
+A path names a provision whatever its wording. A release or a date after `@` names one version of it.
+
+| Path | Meaning |
+|---|---|
+| `/us/usc/t42/s1983` | the section |
+| `/us/usc/t42/s1983@119-121` | the section as of release point 119-121 |
+| `/us/usc/t5/s1/a@2013-05-02` | the subsection in effect on that date, the form USLM has |
+
+[Versions](#versions) gives the markup.
 
 ## References
 
@@ -213,6 +222,41 @@ The words of the Act, quotation marks and punctuation included, are the text of 
 
 A program that reads the law's words leaves out `uslm-sidenote`, `uslm-footnote`, `uslm-note`, `uslm-notes`, `uslm-source-credit`, `uslm-page`, `footer`, `a[role=doc-noteref]`, and a `uslm-toc` whose `origin` is `editorial` or `generated`.
 
+## Versions
+
+A file is the law at one release. These attributes connect it to the releases before it.
+
+| Attribute | On | Value |
+|---|---|---|
+| `release` | `uslm-doc` | the release point the file is: `119-154` |
+| `history` | `uslm-doc` | the first release the file was compared with |
+| `since` | a level, `uslm-notes`, `uslm-note`, `uslm-source-credit` | the release in which its wording last changed |
+| `was` | a level | the path and release it had before a renumbering: `s1396a/b@119-99` |
+| `effective`, `expires` | a level | the first date it is in effect, and the first date it is not |
+| `data-guid` | a level | the `@id` of the USLM file, kept on request |
+
+```html
+<uslm-doc type="code" path="/us/usc/t16" release="119-154" history="119-99">
+  <uslm-section id="s5">
+    <h2><uslm-num>§ 5.</uslm-num> Parks</h2>
+    <uslm-subsection id="s5/a">…</uslm-subsection>
+    <uslm-subsection id="s5/b" since="119-121">…</uslm-subsection>
+  </uslm-section>
+</uslm-doc>
+```
+
+- `since` on a level is about its own number, heading and text, and the list of levels in it. A change in paragraph (2) marks paragraph (2). Adding or removing a paragraph marks the level around it.
+- A level without `since` has the value of the level around it. The outermost has `history`, which means “no change since then”.
+- The version of a whole provision is the latest `since` in it. Above, section 5 is `/us/usc/t16/s5@119-121` and subsection (a) is `/us/usc/t16/s5/a@119-99`.
+- That name is unique to the wording. It stays the same in later releases until the wording changes.
+- The words are compared without white space. A change in links or markup alone is not a new version.
+- Notes and source credits have their own `since`.
+- Release points are ordered by Congress, law number, laws left out and update: `119-102not101`, `119-102`, `119-103`.
+- Where a document holds two versions of one provision, the later has its date in the `id`: `s1` and `s1@2027-01-01`.
+- An enacted law has one version and needs none of these. A compilation is versioned as the Code is, with the last law it includes as `release`.
+
+`python -m uslmh stamp NEW --previous OLD` writes `history`, `since` and `was`. `python -m uslmh version FILE PATH` prints the version of a provision, and with `@RELEASE` says whether the file has the wording of that release.
+
 ## Style sheets
 
 | File | Display |
@@ -228,6 +272,6 @@ The rules select on element names and position. Indentation is one step for each
 - It covers Acts, joint resolutions, the Code and compilations. Bill stages and sponsors, the Federal Register and the Code of Federal Regulations are not covered.
 - `move`, a `target` of several paths, `extent="to-end"` with a `uslm-through` operand, and amendments to a table have a form here and few or no tested examples.
 - The period after a quoted block stands on a line of its own in the style sheets.
-- A document is the law at one date. A path can name a version by its date; the effective dates of provisions are not in the markup.
+- `effective` and `expires` are not filled by the converter. The Code states these dates in notes. A date in a path needs a table of release dates to be resolved.
 - “The last clause” of a sentence, where the clauses have no designators, has no step.
 - An amendment that states a rule for the whole Code (“each reference to X is deemed a reference to Y”) has no operation.

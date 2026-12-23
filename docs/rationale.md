@@ -53,7 +53,7 @@ The four structures in the files become one nested list, with the printed words 
 
 ## `id` as the citation
 
-USLM gives a level up to four identifiers: `@id`, `@identifier`, `@temporalId` and `num/@value`. `num/@value` can be read from the printed number in 99.6% or more of cases in every group. `@id` is a GUID that changes each time a file is generated, and takes 6 to 17 MB in each group. `@temporalId` does not occur in the corpus.
+USLM gives a level up to four identifiers: `@id`, `@identifier`, `@temporalId` and `num/@value`. `num/@value` can be read from the printed number in 99.6% or more of cases in every group. `@id` is a GUID that changes each time a file is generated, and takes 6 to 17 MB in each group. [versions.md](versions.md) has the measurements and what marks a version in its place. `@temporalId` does not occur in the corpus.
 
 HTML allows any character except white space in an `id`, so a slash is legal. A path as `id` makes the citation the link. A CSS selector for one needs escaping (`#s4\/a\/2`), or the attribute form `[id="s4/a/2"]`.
 

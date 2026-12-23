@@ -10,7 +10,7 @@
 
 | Attribute | Occurrences | Replaced by |
 |---|--:|---|
-| `@id` (a GUID) | 680,012 | `@id` with the citation path |
+| `@id` (a GUID) | 680,012 | `@id` with the citation path, and `since` for the version ([versions.md](versions.md)); kept as `data-guid` on request |
 | `@identifier` | 394,607 | the same `@id`, under `uslm-doc[path]` |
 | `num/@value` | 888,624 `@value` in all | the last step of the path |
 | `@temporalId` | 0 | the same path |
@@ -41,7 +41,7 @@ Eleven note elements (`statutoryNote`, `editorialNote`, `changeNote` and others)
 
 ## Attributes with no occurrence
 
-`@pos`, `@posText`, `@posCount`, `@portion`, `@partial`, `@scope`, `@inEffect`, `@startPeriod`, `@endPeriod`, `@relativeTo`, `@brief`, `@summary`, `@draftingTip`, `@codificationTip`, `@changed`, `@sortOrder` and others: 83 are declared, and `uslm-census.json` has the counts. The position attributes are replaced by `pos`, `count` and the colon steps. Effective periods are left for a later version.
+`@pos`, `@posText`, `@posCount`, `@portion`, `@partial`, `@scope`, `@inEffect`, `@startPeriod`, `@endPeriod`, `@relativeTo`, `@brief`, `@summary`, `@draftingTip`, `@codificationTip`, `@changed`, `@sortOrder` and others: 83 are declared, and `uslm-census.json` has the counts. The position attributes are replaced by `pos`, `count` and the colon steps. `@startPeriod` and `@endPeriod` become `effective` and `expires`.
 
 ## Elements of other documents
 

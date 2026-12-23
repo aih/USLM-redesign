@@ -22,10 +22,13 @@ doc =
   element uslm-doc {
     attribute type { "act" | "code" | "resolution" | "bill" | "compilation" | "presidential-document" },
     attribute path { path },
+    # The release the document is, and the first release it was compared with.
+    attribute release { release }?,
+    attribute history { release }?,
     display,
     element h1 { inline }?,
     element header { display, (front | aside)* }?,
-    (level | block)*,
+    (level | block | credit | notes)*,
     element footer { display, (back | block)* }?
   }
 
@@ -44,10 +47,17 @@ level =
     attribute id { provision }?,
     attribute through { provision }?,
     attribute status { status }?,
+    versioning,
     display,
     ((num, heading?) | (heading, num?))?,
     (level | block | credit | notes)*
   }
+
+# The release the wording dates from, the path it had before, and the dates it is in effect.
+since = attribute since { release }?
+versioning =
+  since, attribute was { earlier }?, attribute effective { xsd:date }?, attribute expires { xsd:date }?,
+  attribute data-guid { text }?
 
 level-kind =
   "division" | "subdivision" | "title" | "subtitle" | "chapter" | "subchapter" | "part" | "subpart"
@@ -119,11 +129,11 @@ entry =
 aside = sidenote | footnote | note
 sidenote = element uslm-sidenote { display, block* }
 footnote = element uslm-footnote { attribute id { text }?, attribute role { "doc-footnote" }, display, block* }
-credit = element uslm-source-credit { display, block* }
-notes = element uslm-notes { display, (note | block | credit)* }
+credit = element uslm-source-credit { since, display, block* }
+notes = element uslm-notes { since, display, (note | block | credit)* }
 note =
   element uslm-note {
-    attribute id { provision }?, attribute topic { xsd:NCName }?, display,
+    attribute id { provision }?, attribute topic { xsd:NCName }?, since, display,
     heading?, (level | block | credit | notes)*
   }
 
@@ -187,6 +197,11 @@ any-content = (attribute * { text } | text | element * { any-content })*
 # Carry nothing a reader of the law needs; a processor may drop them all.
 display = attribute class { text }?, attribute style { text }?, attribute title { text }?
 any-attributes = attribute * { text }*
+
+# 119-154   119-102not101   118-22u1
+release = xsd:string { pattern = "[0-9]+-[0-9]+(not[0-9]+)*(u[0-9]+)?" }
+# s1396a/b@119-99   /us/usc/t42/s1396a@119-99
+earlier = xsd:string { pattern = "[^\s@#]+@[0-9][^\s@]*" }
 
 # /us/usc/t42/s1983   /us/pl/118/34/s101/a:lead
 path = xsd:string { pattern = "/us/[^\s#]+" }

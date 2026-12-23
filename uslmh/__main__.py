@@ -5,6 +5,8 @@
     python -m uslmh check FILE.xhtml…
     python -m uslmh find FILE.xhtml PATH
     python -m uslmh read FILE.xhtml PATH      a provision with the lead-ins and closing text it is read with
+    python -m uslmh stamp NEW.xhtml [--previous OLD.xhtml] [-o OUT.xhtml]     mark the levels with the release they date from
+    python -m uslmh version FILE.xhtml PATH[@RELEASE]     the version of a provision a file has, or whether it had it at RELEASE
 """
 
 from __future__ import annotations
@@ -17,7 +19,7 @@ from pathlib import Path
 from lxml import etree
 
 from . import check as rules
-from . import find, from_uslm, instructions, to_uslm
+from . import find, from_uslm, instructions, to_uslm, versions
 from .names import U
 
 SCHEMA = Path(__file__).resolve().parent.parent / "schema" / "uslm-h.rng"
@@ -36,7 +38,7 @@ def convert(args) -> int:
     if not doc:
         meta = next(root.iter("{*}meta"))
         doc = f"/us/pl/{meta.findtext('{*}congress')}/{meta.findtext('{*}docNumber')}"
-    article, unknown = from_uslm.convert(el, doc)
+    article, unknown = from_uslm.convert(el, doc, guids=args.guids)
     if "/usc/" not in doc:
         instructions.annotate(article)
     title = root.findtext(".//{http://purl.org/dc/elements/1.1/}title") or args.level or doc
@@ -92,6 +94,31 @@ def read(args) -> int:
     return 0 if lines else 1
 
 
+def stamp(args) -> int:
+    root = etree.parse(args.file, PARSER).getroot()
+    old = article_of(etree.parse(args.previous, PARSER).getroot()) if args.previous else None
+    for what, n in versions.stamp(article_of(root), old).items():
+        print(f"{what}: {n}", file=sys.stderr)
+    write(root, args.out)
+    return 0
+
+
+def version(args) -> int:
+    doc = article_of(etree.parse(args.file, PARSER).getroot())
+    path, release = versions.split(args.path)
+    name = versions.version(doc, path)
+    if name is None:
+        print("nothing at " + args.path, file=sys.stderr)
+        return 1
+    if release is None:
+        print(name)
+        return 0
+    held = versions.holds(doc, path, release)
+    print({True: f"the same wording: {name}", False: f"another wording; this file has {name}",
+           None: f"not known from this file, which covers {doc.get('history')} to {doc.get('release')}"}[held])
+    return 0 if held else 1
+
+
 def main() -> int:
     p = argparse.ArgumentParser(prog="uslmh", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(required=True)
@@ -99,6 +126,7 @@ def main() -> int:
     a.add_argument("file")
     a.add_argument("--level")
     a.add_argument("--doc")
+    a.add_argument("--guids", action="store_true", help="keep each level's USLM @id as data-guid")
     a.add_argument("-o", "--out")
     a.set_defaults(run=convert)
     a = sub.add_parser("back")
@@ -116,6 +144,15 @@ def main() -> int:
     a.add_argument("file")
     a.add_argument("path")
     a.set_defaults(run=read)
+    a = sub.add_parser("stamp")
+    a.add_argument("file")
+    a.add_argument("--previous")
+    a.add_argument("-o", "--out")
+    a.set_defaults(run=stamp)
+    a = sub.add_parser("version")
+    a.add_argument("file")
+    a.add_argument("path")
+    a.set_defaults(run=version)
     args = p.parse_args()
     return args.run(args)
 

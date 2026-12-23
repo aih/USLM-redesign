@@ -1,0 +1,575 @@
+{
+ "05": {
+  "releases": {
+   "119-99": {
+    "ids": {
+     "on an element with @identifier": 16695,
+     "UUID version 1": 26375,
+     "on an element without @identifier": 9864,
+     "other form": 184,
+     "different values": 26559,
+     "first made": "2026-06-02T13:12:33+00:00",
+     "last made": "2026-06-02T13:12:36+00:00",
+     "file created": "2026-06-02T09:12:27"
+    },
+    "bytes USLM": 18961587,
+    "bytes XHTML": 13329411,
+    "bytes of since and was": 0,
+    "since attributes": 0,
+    "valid": true
+   },
+   "119-121": {
+    "ids": {
+     "on an element with @identifier": 16695,
+     "UUID version 1": 26365,
+     "on an element without @identifier": 9854,
+     "other form": 184,
+     "different values": 26549,
+     "first made": "2026-09-09T15:00:09+00:00",
+     "last made": "2026-09-09T15:00:12+00:00",
+     "file created": "2026-09-09T11:00:03"
+    },
+    "bytes USLM": 18954299,
+    "bytes XHTML": 13324648,
+    "bytes of since and was": 1120,
+    "since attributes": 70,
+    "valid": true
+   },
+   "119-154": {
+    "ids": {
+     "on an element with @identifier": 16695,
+     "UUID version 1": 26365,
+     "on an element without @identifier": 9854,
+     "other form": 184,
+     "different values": 26549,
+     "first made": "2026-09-09T15:00:09+00:00",
+     "last made": "2026-09-09T15:00:12+00:00",
+     "file created": "2026-09-09T11:00:03"
+    },
+    "bytes USLM": 18954299,
+    "bytes XHTML": 13324648,
+    "bytes of since and was": 1120,
+    "since attributes": 70,
+    "valid": true
+   }
+  },
+  "steps": {
+   "119-99 to 119-121": {
+    "all levels: in both": 16670,
+    "all levels: same words": 16532,
+    "all levels: same @id": 0,
+    "all levels: same words, same @id": 0,
+    "sections: in both": 1161,
+    "sections: same words": 1094,
+    "sections: same @id": 0,
+    "sections: same words, same @id": 0,
+    "identifiers gone": 0,
+    "identifiers new": 0,
+    "levels stamped": {
+     "unchanged": 16694,
+     "changed": 0,
+     "added": 0,
+     "renumbered": 0,
+     "removed": 0
+    },
+    "sections whose wording dates from this release": [],
+    "notes or credits that date from this release": 70,
+    "was": [],
+    "lines in the later USLM file": 88715,
+    "USLM lines that differ": 21979,
+    "lines in the later XHTML file": 89734,
+    "XHTML lines that differ": 218
+   },
+   "119-121 to 119-154": {
+    "all levels: in both": 16670,
+    "all levels: same words": 16669,
+    "all levels: same @id": 16670,
+    "all levels: same words, same @id": 16669,
+    "sections: in both": 1161,
+    "sections: same words": 1161,
+    "sections: same @id": 1161,
+    "sections: same words, same @id": 1161,
+    "identifiers gone": 0,
+    "identifiers new": 0,
+    "levels stamped": {
+     "unchanged": 16694,
+     "changed": 0,
+     "added": 0,
+     "renumbered": 0,
+     "removed": 0
+    },
+    "sections whose wording dates from this release": [],
+    "notes or credits that date from this release": 1,
+    "was": [],
+    "lines in the later USLM file": 88715,
+    "USLM lines that differ": 2,
+    "lines in the later XHTML file": 89734,
+    "XHTML lines that differ": 2
+   }
+  }
+ },
+ "16": {
+  "releases": {
+   "119-99": {
+    "ids": {
+     "on an element with @identifier": 41691,
+     "UUID version 1": 62482,
+     "on an element without @identifier": 21676,
+     "other form": 885,
+     "different values": 63367,
+     "first made": "2026-06-16T14:48:40+00:00",
+     "last made": "2026-06-16T14:48:46+00:00",
+     "file created": "2026-06-16T10:48:27"
+    },
+    "bytes USLM": 33212269,
+    "bytes XHTML": 24349678,
+    "bytes of since and was": 0,
+    "since attributes": 0,
+    "valid": true
+   },
+   "119-121": {
+    "ids": {
+     "on an element with @identifier": 41775,
+     "UUID version 1": 62581,
+     "on an element without @identifier": 21692,
+     "other form": 886,
+     "different values": 63467,
+     "first made": "2026-09-30T12:42:18+00:00",
+     "last made": "2026-09-30T12:42:24+00:00",
+     "file created": "2026-09-30T08:42:06"
+    },
+    "bytes USLM": 33253522,
+    "bytes XHTML": 24378636,
+    "bytes of since and was": 1123,
+    "since attributes": 72,
+    "valid": true
+   },
+   "119-154": {
+    "ids": {
+     "on an element with @identifier": 41810,
+     "UUID version 1": 62660,
+     "on an element without @identifier": 21742,
+     "other form": 892,
+     "different values": 63552,
+     "first made": "2026-12-07T14:57:54+00:00",
+     "last made": "2026-12-07T14:57:59+00:00",
+     "file created": "2026-12-07T09:57:42"
+    },
+    "bytes USLM": 33300180,
+    "bytes XHTML": 24419046,
+    "bytes of since and was": 8970,
+    "since attributes": 579,
+    "valid": true
+   }
+  },
+  "steps": {
+   "119-99 to 119-121": {
+    "all levels: in both": 41673,
+    "all levels: same words": 41652,
+    "all levels: same @id": 0,
+    "all levels: same words, same @id": 0,
+    "sections: in both": 5095,
+    "sections: same words": 5089,
+    "sections: same @id": 0,
+    "sections: same words, same @id": 0,
+    "identifiers gone": 0,
+    "identifiers new": 84,
+    "levels stamped": {
+     "unchanged": 41682,
+     "changed": 8,
+     "added": 83,
+     "renumbered": 1,
+     "removed": 0
+    },
+    "sections whose wording dates from this release": [
+     "s2201",
+     "s2206",
+     "s6881",
+     "s6882",
+     "s6883",
+     "s6884",
+     "s6885",
+     "s823h"
+    ],
+    "notes or credits that date from this release": 17,
+    "was": [
+     "s2206/f was s2206/e@119-99"
+    ],
+    "lines in the later USLM file": 156709,
+    "USLM lines that differ": 52264,
+    "lines in the later XHTML file": 171648,
+    "XHTML lines that differ": 412
+   },
+   "119-121 to 119-154": {
+    "all levels: in both": 41723,
+    "all levels: same words": 41708,
+    "all levels: same @id": 0,
+    "all levels: same words, same @id": 0,
+    "sections: in both": 5093,
+    "sections: same words": 5088,
+    "sections: same @id": 0,
+    "sections: same words, same @id": 0,
+    "identifiers gone": 34,
+    "identifiers new": 69,
+    "levels stamped": {
+     "unchanged": 41735,
+     "changed": 5,
+     "added": 53,
+     "renumbered": 16,
+     "removed": 34
+    },
+    "sections whose wording dates from this release": [
+     "s159.to.159g",
+     "s1870",
+     "s410llll",
+     "s410llll-1",
+     "s430h-15",
+     "s430ww",
+     "s430ww-1",
+     "s430ww-2",
+     "s430ww-3",
+     "s430ww-4",
+     "s430ww-5",
+     "s430ww-6",
+     "s430ww-7",
+     "s47g"
+    ],
+    "notes or credits that date from this release": 29,
+    "was": [
+     "s430ww-1 was s159a@119-121",
+     "s430ww-2 was s159b@119-121",
+     "s430ww-4 was s159d@119-121",
+     "s430ww-5/a was s159e/a@119-121",
+     "s430ww-6 was s159f@119-121",
+     "s430ww-7/b was s159g/b@119-121",
+     "s430ww-7/c was s159g/c@119-121",
+     "s430ww-7/d was s159g/d@119-121",
+     "s430ww-7/e was s159g/e@119-121",
+     "s430ww-7/f was s159g/f@119-121"
+    ],
+    "lines in the later USLM file": 157016,
+    "USLM lines that differ": 52683,
+    "lines in the later XHTML file": 172019,
+    "XHTML lines that differ": 2702
+   }
+  }
+ },
+ "18": {
+  "releases": {
+   "119-99": {
+    "ids": {
+     "on an element with @identifier": 12026,
+     "UUID version 1": 20480,
+     "on an element without @identifier": 8721,
+     "other form": 267,
+     "different values": 20747,
+     "first made": "2026-05-04T14:22:46+00:00",
+     "last made": "2026-05-04T14:22:48+00:00",
+     "file created": "2026-05-04T10:22:41"
+    },
+    "bytes USLM": 12129614,
+    "bytes XHTML": 8931637,
+    "bytes of since and was": 0,
+    "since attributes": 0,
+    "valid": true
+   },
+   "119-121": {
+    "ids": {
+     "on an element with @identifier": 12026,
+     "UUID version 1": 20481,
+     "on an element without @identifier": 8722,
+     "other form": 267,
+     "different values": 20748,
+     "first made": "2026-09-21T13:10:32+00:00",
+     "last made": "2026-09-21T13:10:34+00:00",
+     "file created": "2026-09-21T09:10:27"
+    },
+    "bytes USLM": 12138748,
+    "bytes XHTML": 8939022,
+    "bytes of since and was": 32,
+    "since attributes": 2,
+    "valid": true
+   },
+   "119-154": {
+    "ids": {
+     "on an element with @identifier": 12026,
+     "UUID version 1": 20481,
+     "on an element without @identifier": 8722,
+     "other form": 267,
+     "different values": 20748,
+     "first made": "2026-09-21T13:10:32+00:00",
+     "last made": "2026-09-21T13:10:34+00:00",
+     "file created": "2026-09-21T09:10:27"
+    },
+    "bytes USLM": 12138748,
+    "bytes XHTML": 8939022,
+    "bytes of since and was": 32,
+    "since attributes": 2,
+    "valid": true
+   }
+  },
+  "steps": {
+   "119-99 to 119-121": {
+    "all levels: in both": 12026,
+    "all levels: same words": 12022,
+    "all levels: same @id": 0,
+    "all levels: same words, same @id": 0,
+    "sections: in both": 1399,
+    "sections: same words": 1398,
+    "sections: same @id": 0,
+    "sections: same words, same @id": 0,
+    "identifiers gone": 0,
+    "identifiers new": 0,
+    "levels stamped": {
+     "unchanged": 12025,
+     "changed": 0,
+     "added": 0,
+     "renumbered": 0,
+     "removed": 0
+    },
+    "sections whose wording dates from this release": [],
+    "notes or credits that date from this release": 2,
+    "was": [],
+    "lines in the later USLM file": 54243,
+    "USLM lines that differ": 17409,
+    "lines in the later XHTML file": 59592,
+    "XHTML lines that differ": 71
+   },
+   "119-121 to 119-154": {
+    "all levels: in both": 12026,
+    "all levels: same words": 12025,
+    "all levels: same @id": 12026,
+    "all levels: same words, same @id": 12025,
+    "sections: in both": 1399,
+    "sections: same words": 1399,
+    "sections: same @id": 1399,
+    "sections: same words, same @id": 1399,
+    "identifiers gone": 0,
+    "identifiers new": 0,
+    "levels stamped": {
+     "unchanged": 12025,
+     "changed": 0,
+     "added": 0,
+     "renumbered": 0,
+     "removed": 0
+    },
+    "sections whose wording dates from this release": [],
+    "notes or credits that date from this release": 1,
+    "was": [],
+    "lines in the later USLM file": 54243,
+    "USLM lines that differ": 2,
+    "lines in the later XHTML file": 59592,
+    "XHTML lines that differ": 2
+   }
+  }
+ },
+ "42": {
+  "releases": {
+   "119-99": {
+    "ids": {
+     "on an element with @identifier": 148567,
+     "UUID version 1": 196350,
+     "on an element without @identifier": 50194,
+     "other form": 2411,
+     "different values": 198761,
+     "first made": "2026-04-17T15:18:35+00:00",
+     "last made": "2026-04-17T15:18:56+00:00",
+     "file created": "2026-04-17T11:17:16"
+    },
+    "bytes USLM": 113028141,
+    "bytes XHTML": 83640819,
+    "bytes of since and was": 0,
+    "since attributes": 0,
+    "valid": true
+   },
+   "119-121": {
+    "ids": {
+     "on an element with @identifier": 149667,
+     "UUID version 1": 197552,
+     "on an element without @identifier": 50298,
+     "other form": 2413,
+     "different values": 199965,
+     "first made": "2026-10-09T13:56:18+00:00",
+     "last made": "2026-10-09T13:56:37+00:00",
+     "file created": "2026-10-09T09:55:16"
+    },
+    "bytes USLM": 113744033,
+    "bytes XHTML": 84164596,
+    "bytes of since and was": 9444,
+    "since attributes": 569,
+    "valid": true
+   },
+   "119-154": {
+    "ids": {
+     "on an element with @identifier": 149673,
+     "UUID version 1": 197562,
+     "on an element without @identifier": 50303,
+     "other form": 2414,
+     "different values": 199976,
+     "first made": "2026-11-27T14:24:34+00:00",
+     "last made": "2026-11-27T14:24:51+00:00",
+     "file created": "2026-11-27T09:23:31"
+    },
+    "bytes USLM": 113756761,
+    "bytes XHTML": 84175510,
+    "bytes of since and was": 10090,
+    "since attributes": 611,
+    "valid": true
+   }
+  },
+  "steps": {
+   "119-99 to 119-121": {
+    "all levels: in both": 148451,
+    "all levels: same words": 148164,
+    "all levels: same @id": 0,
+    "all levels: same words, same @id": 0,
+    "sections: in both": 8465,
+    "sections: same words": 8392,
+    "sections: same @id": 0,
+    "sections: same words, same @id": 0,
+    "identifiers gone": 52,
+    "identifiers new": 1148,
+    "levels stamped": {
+     "unchanged": 148364,
+     "changed": 131,
+     "added": 1129,
+     "renumbered": 42,
+     "removed": 56
+    },
+    "sections whose wording dates from this release": [
+     "s11313",
+     "s11373",
+     "s12704",
+     "s12705",
+     "s12705d",
+     "s12708",
+     "s12710",
+     "s12724",
+     "s12742",
+     "s12744",
+     "s12745",
+     "s12747",
+     "s12748",
+     "s12750",
+     "s12753",
+     "s12755",
+     "s12756",
+     "s12757",
+     "s12771",
+     "s12773",
+     "s12785",
+     "s12833",
+     "s12838",
+     "s12841",
+     "s1308",
+     "s1395iii",
+     "s1437a",
+     "s1437f",
+     "s1437u",
+     "s1471a",
+     "s1472",
+     "s1474",
+     "s1485",
+     "s1490a",
+     "s1490r",
+     "s1490u",
+     "s1490v",
+     "s18363",
+     "s19501",
+     "s19502",
+     "s19503",
+     "s19504",
+     "s19505",
+     "s19506",
+     "s19507",
+     "s19521",
+     "s19531",
+     "s247b-23",
+     "s250a",
+     "s300gg-8",
+     "s300hh-32",
+     "s3533",
+     "s3535",
+     "s3537b",
+     "s3547",
+     "s5302",
+     "s5304",
+     "s5305",
+     "s5306",
+     "s5321",
+     "s5323",
+     "s5324",
+     "s5402",
+     "s5403",
+     "s5408",
+     "s8353",
+     "s915"
+    ],
+    "notes or credits that date from this release": 146,
+    "was": [
+     "s1437a/b/4/B/vi was s1437a/b/4/B/iv@119-99",
+     "s1437a/b/4/B/vii was s1437a/b/4/B/v@119-99",
+     "s1472/h/4/B/i was s1472/h/4/A@119-99",
+     "s1472/h/4/B/ii was s1472/h/4/B@119-99",
+     "s1472/h/4/B/iii was s1472/h/4/C@119-99",
+     "s1472/h/17 was s1472/h/16@119-99",
+     "s1472/h/17~2/A was s1472/h/17/A@119-99",
+     "s1472/h/17~2/B was s1472/h/17/B@119-99",
+     "s1472/h/17~2/C was s1472/h/17/C@119-99",
+     "s1472/h/17~2/D was s1472/h/17/D@119-99",
+     "s1472/h/17~2/E was s1472/h/17/E@119-99",
+     "s1472/h/17~2/F was s1472/h/17/F@119-99",
+     "s11313/a/11 was s11313/a/10@119-99",
+     "s11313/a/12 was s11313/a/11@119-99",
+     "s12704/22 was s12704/23@119-99",
+     "s12704/23 was s12704/24@119-99",
+     "s12704/24 was s12704/25@119-99",
+     "s12745/b/1/B/i was s12745/b/2/A@119-99",
+     "s12745/b/1/B/ii was s12745/b/2/B@119-99",
+     "s12745/b/1/B/iii was s12745/b/2/C@119-99",
+     "s12745/b/1/C/i/I was s12745/b/3/A/i@119-99",
+     "s12748/g was s12748/h@119-99",
+     "s12750/b/1 was s12750/b/1/A@119-99",
+     "s12750/b/2 was s12750/b/1/B@119-99",
+     "s12750/c/5 was s12750/c/6@119-99",
+     "s12750/c/6 was s12750/c/7@119-99",
+     "s12750/c/7 was s12750/c/8@119-99"
+    ],
+    "lines in the later USLM file": 502314,
+    "USLM lines that differ": 159202,
+    "lines in the later XHTML file": 566331,
+    "XHTML lines that differ": 7333
+   },
+   "119-121 to 119-154": {
+    "all levels: in both": 149599,
+    "all levels: same words": 149551,
+    "all levels: same @id": 0,
+    "all levels: same words, same @id": 0,
+    "sections: in both": 8482,
+    "sections: same words": 8468,
+    "sections: same @id": 0,
+    "sections: same words, same @id": 0,
+    "identifiers gone": 0,
+    "identifiers new": 6,
+    "levels stamped": {
+     "unchanged": 149662,
+     "changed": 4,
+     "added": 6,
+     "renumbered": 0,
+     "removed": 0
+    },
+    "sections whose wording dates from this release": [
+     "s1395m",
+     "s16279b",
+     "s16283"
+    ],
+    "notes or credits that date from this release": 16,
+    "was": [],
+    "lines in the later USLM file": 502367,
+    "USLM lines that differ": 156529,
+    "lines in the later XHTML file": 566389,
+    "XHTML lines that differ": 494
+   }
+  }
+ }
+}

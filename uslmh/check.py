@@ -70,7 +70,7 @@ def check(root, links: bool = True) -> list[str]:
             if li.get("data-kind") and a is not None and (a.get("href") or "").startswith("#"):
                 to = ids.get(a.get("href")[1:])
                 num = number(to) if to is not None else None
-                if to is not None and (law(to) != li.get("data-kind") or num is not None and len(a) and law(a[0]) == "num" and
+                if to is not None and (law(to) != li.get("data-kind") or "data-through" not in li.attrib and num is not None and len(a) and law(a[0]) == "num" and
                                        designator("".join(num.itertext())) != designator("".join(a[0].itertext()))):
                     out.append(f"entry links to another level: {''.join(li.itertext())[:40]} → {a.get('href')}")
     for op in root.iter(U + "op"):

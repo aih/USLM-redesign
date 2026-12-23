@@ -1,0 +1,58 @@
+{
+ "05": {
+  "119-99 to 119-121": {
+   "changed or new in USLM": 0,
+   "marked by since": 0,
+   "not marked": [],
+   "marked in error": []
+  },
+  "119-121 to 119-154": {
+   "changed or new in USLM": 0,
+   "marked by since": 0,
+   "not marked": [],
+   "marked in error": []
+  }
+ },
+ "16": {
+  "119-99 to 119-121": {
+   "changed or new in USLM": 8,
+   "marked by since": 8,
+   "not marked": [],
+   "marked in error": []
+  },
+  "119-121 to 119-154": {
+   "changed or new in USLM": 14,
+   "marked by since": 14,
+   "not marked": [],
+   "marked in error": []
+  }
+ },
+ "18": {
+  "119-99 to 119-121": {
+   "changed or new in USLM": 0,
+   "marked by since": 0,
+   "not marked": [],
+   "marked in error": []
+  },
+  "119-121 to 119-154": {
+   "changed or new in USLM": 0,
+   "marked by since": 0,
+   "not marked": [],
+   "marked in error": []
+  }
+ },
+ "42": {
+  "119-99 to 119-121": {
+   "changed or new in USLM": 67,
+   "marked by since": 67,
+   "not marked": [],
+   "marked in error": []
+  },
+  "119-121 to 119-154": {
+   "changed or new in USLM": 3,
+   "marked by since": 3,
+   "not marked": [],
+   "marked in error": []
+  }
+ }
+}

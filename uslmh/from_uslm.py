@@ -417,6 +417,8 @@ class Converter:
             return
         path = self.paths.take(path)
         sec.set("id", path)
+        if self.guids and el.get("id"):
+            sec.set("data-guid", el.get("id"))
         if num is not None and num.get("endValue"):
             sec.set("through", re.sub(r"[^/]+$", segment(kind, clean(num.get("endValue"))), path))
         self.path = [path]
@@ -430,6 +432,7 @@ class Converter:
 
     numbered_one = False
     editorial = False
+    guids = False
 
     # ---- notes, tables, lists
 
@@ -684,15 +687,28 @@ def sections(el):
             yield s
 
 
-def convert(el, doc: str) -> tuple:
-    """A `<uslm-doc>` for a document or for one level of it, and what was not recognized."""
+# `Online@119-154`, in the `docPublicationName` of a title of the Code
+RELEASE = re.compile(r"@(\d+-\d+(?:not\d+)*(?:u\d+)?)")
+
+
+def convert(el, doc: str, guids: bool = False) -> tuple:
+    """A `<uslm-doc>` for a document or for one level of it, and what was not recognized.
+
+    `guids` keeps each level's USLM `@id` as `data-guid`.
+    """
     n = name(el)
     conv = Converter(doc)
+    conv.guids = guids
     conv.editorial = "/usc/" in doc and doc.rsplit("/t", 1)[-1] not in POSITIVE_LAW
     conv.restarts = restarts(el)
     conv.numbered_one = any(
         (c.get("value") or "") == "1" for s in sections(el) for c in kids(s) if name(c) == "num")
     art = uslm("doc", type=DOC_KIND.get(n, "act" if "/usc/" not in doc else "code"), path=conv.doc)
+    # The name is in the first lines of a title's file, above any level being converted.
+    named = next(el.getroottree().getroot().iter("{*}docPublicationName"), None) if "/usc/" in doc else None
+    printed = RELEASE.search(named.text or "") if named is not None else None
+    if printed:
+        art.set("release", printed[1])
     if n in KIND:
         art.append(conv.level(el))
         localize(art)

@@ -57,6 +57,17 @@
       <attribute name="path">
         <ref name="path"/>
       </attribute>
+      <optional>
+        <!-- The release the document is, and the first release it was compared with. -->
+        <attribute name="release">
+          <ref name="release"/>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="history">
+          <ref name="release"/>
+        </attribute>
+      </optional>
       <ref name="display"/>
       <optional>
         <element name="h1">
@@ -78,6 +89,8 @@
         <choice>
           <ref name="level"/>
           <ref name="block"/>
+          <ref name="credit"/>
+          <ref name="notes"/>
         </choice>
       </zeroOrMore>
       <optional>
@@ -158,6 +171,7 @@
           <ref name="status"/>
         </attribute>
       </optional>
+      <ref name="versioning"/>
       <ref name="display"/>
       <optional>
         <choice>
@@ -184,6 +198,35 @@
         </choice>
       </zeroOrMore>
     </element>
+  </define>
+  <!-- The release the wording dates from, the path it had before, and the dates it is in effect. -->
+  <define name="since">
+    <optional>
+      <attribute name="since">
+        <ref name="release"/>
+      </attribute>
+    </optional>
+  </define>
+  <define name="versioning">
+    <ref name="since"/>
+    <optional>
+      <attribute name="was">
+        <ref name="earlier"/>
+      </attribute>
+    </optional>
+    <optional>
+      <attribute name="effective">
+        <data type="date"/>
+      </attribute>
+    </optional>
+    <optional>
+      <attribute name="expires">
+        <data type="date"/>
+      </attribute>
+    </optional>
+    <optional>
+      <attribute name="data-guid"/>
+    </optional>
   </define>
   <define name="level-kind">
     <choice>
@@ -558,6 +601,7 @@
   </define>
   <define name="credit">
     <element name="uslm-source-credit">
+      <ref name="since"/>
       <ref name="display"/>
       <zeroOrMore>
         <ref name="block"/>
@@ -566,6 +610,7 @@
   </define>
   <define name="notes">
     <element name="uslm-notes">
+      <ref name="since"/>
       <ref name="display"/>
       <zeroOrMore>
         <choice>
@@ -588,6 +633,7 @@
           <data type="NCName"/>
         </attribute>
       </optional>
+      <ref name="since"/>
       <ref name="display"/>
       <optional>
         <ref name="heading"/>
@@ -907,6 +953,18 @@
         <anyName/>
       </attribute>
     </zeroOrMore>
+  </define>
+  <!-- 119-154   119-102not101   118-22u1 -->
+  <define name="release">
+    <data type="string">
+      <param name="pattern">[0-9]+-[0-9]+(not[0-9]+)*(u[0-9]+)?</param>
+    </data>
+  </define>
+  <!-- s1396a/b@119-99   /us/usc/t42/s1396a@119-99 -->
+  <define name="earlier">
+    <data type="string">
+      <param name="pattern">[^\s@#]+@[0-9][^\s@]*</param>
+    </data>
   </define>
   <!-- /us/usc/t42/s1983   /us/pl/118/34/s101/a:lead -->
   <define name="path">

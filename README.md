@@ -7,6 +7,7 @@ A draft of United States Legislative Markup in XHTML, for Acts of Congress and t
 - Text before, in and after a list is `p`. `chapeau`, `content` and `continuation` are removed.
 - Amending instructions are operations, with a target, the words struck and the words inserted.
 - A table of contents is a nested list of links.
+- `since` on a level is the release its wording dates from. A version is a path and a release: `/us/usc/t16/s2206@119-121`.
 - Layout is in style sheets.
 
 ## Contents
@@ -17,6 +18,7 @@ A draft of United States Legislative Markup in XHTML, for Acts of Congress and t
 | [docs/citation-analysis.md](docs/citation-analysis.md) | how statutes cite and amend, with counts, and what the format has for each kind of language |
 | [docs/text-elements.md](docs/text-elements.md) | `chapeau`, `content` and `continuation`: what they hold and whether they are needed |
 | [docs/tables-of-contents.md](docs/tables-of-contents.md) | the tables of contents in Acts and the Code, and one structure for them |
+| [docs/versions.md](docs/versions.md) | versions of a provision, and what USLM's GUIDs mark |
 | [docs/uslm-removals.md](docs/uslm-removals.md) | the markup removed from USLM |
 | [docs/uslm-elements.md](docs/uslm-elements.md) | each of the 249 USLM 2.1.0 elements and its replacement |
 | [docs/conversion.md](docs/conversion.md) | conversion to and from USLM, and its losses |
@@ -36,6 +38,8 @@ python -m pytest
 python -m uslmh check examples/*.xhtml
 python -m uslmh find examples/usc-t16-s45f.xhtml s45f/c/5
 python -m uslmh read examples/usc-t18-s1030.xhtml s1030/a/2/B
+python -m uslmh stamp NEW.xhtml --previous OLD.xhtml -o OUT.xhtml
+python -m uslmh version OUT.xhtml s2206@119-99
 bash analysis/fetch.sh              # the corpus, into data/
 python analysis/round_trip.py       # analysis/results/round-trip.json
 ```

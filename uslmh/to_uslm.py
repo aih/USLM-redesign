@@ -126,7 +126,7 @@ class Back:
     def level(self, sec):
         kind = law(sec)
         el = make(KIND.get(kind, kind), identifier=f"{self.doc}/{sec.get('id')}" if sec.get("id") else None,
-                  status=sec.get("status"))
+                  status=sec.get("status"), id=sec.get("data-guid"))
         kids = list(sec)
         i = 0
         heads = []

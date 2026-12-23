@@ -19,3 +19,11 @@ done
 samples=${USCODE_SAMPLES:-../uscode-redesign/samples/uslm2/USLM2}
 for t in 01 16 49; do cp "$samples/usc$t.xml" "$dir/usc$t-v2.xml"; done
 cp "${samples%/uslm2/USLM2}/uslm1/usc16.xml" "$dir/usc16.xml"  # title 16 in USLM 1, for text_elements.py
+# Titles 5, 16, 18 and 42 at three release points, for versions.py. OLRC keeps recent release points only.
+mkdir -p "$dir/releases"
+for r in 99 121 154; do for t in 05 16 18 42; do
+  f="$dir/releases/usc$t@119-$r.xml"
+  [ -s "$f" ] || { curl -fsSL -o "$dir/release.zip" \
+    "https://uscode.house.gov/download/releasepoints/us/pl/119/$r/xml_usc$t@119-$r.zip"
+    unzip -p "$dir/release.zip" "usc$t.xml" > "$f"; rm "$dir/release.zip"; sleep 1; }
+done; done

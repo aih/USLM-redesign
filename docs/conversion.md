@@ -42,7 +42,7 @@ A section can be in more than one row.
 ## What a conversion from USLM drops
 
 - `@class`, `@style` and every layout attribute.
-- GUIDs in `@id`. A file that must return the same GUIDs needs a table from path to GUID.
+- GUIDs in `@id`, unless `--guids` is given. It keeps those of the levels as `data-guid`, and conversion back restores them.
 - The kind of an unnamed wrapper (`block`, `inline`).
 - The verb “is amended” as an `amendingAction`; the words stay.
 - `centerRunningHead` and the other running heads.
@@ -50,6 +50,7 @@ A section can be in more than one row.
 
 ## What a conversion from USLM adds
 
+- `release`, from `docPublicationName`. `uslmh stamp` adds `since` and `was` from an earlier release.
 - The `id` of each level from its printed number.
 - The nesting of a flat table of contents, from the order of its entries, and a link from each entry to its level.
 - The word `:note` on a reference whose text says “note”.

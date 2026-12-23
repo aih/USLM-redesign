@@ -12,6 +12,8 @@
     find(article, "tI:under(salaries-and-expenses)")  matter under a heading
     find(article, "s1:toc(s101)")            an entry in a table of contents
     find(article, "s1/b:table(1):row(2)")    a table, or a row of its body
+    find(article, "s1:note")                 the notes under a section of the Code
+    find(article, "s1:note(effective-date)") the note with that heading
 
 Steps combine: `s4/a:lead:sentence(2)`. A path that begins `/us/` has the
 document's identifier taken off first.
@@ -67,6 +69,21 @@ def sentences(s: str) -> list[str]:
     if s[start:].strip():
         out.append(s[start:].strip())
     return out
+
+
+def notes(sec) -> list:
+    """The notes under a level, without those of the levels in it or set in another note."""
+    out = []
+    for c in sec:
+        if law(c) == "note":
+            out.append(c)
+        elif law(c) == "notes":
+            out.extend(notes(c))
+    return out
+
+
+def note_heading(note) -> str:
+    return next(("".join(c.itertext()) for c in note if is_heading(c)), "")
 
 
 def find(article, path: str) -> str | None:
@@ -142,6 +159,11 @@ def find(article, path: str) -> str | None:
         elif name == "row":
             rows = [r for c in scope for b in c.iter(H + "tbody") for r in b]
             here = " ".join(text(c) for c in rows[int(arg) - 1]) if int(arg) <= len(rows) else None
+        elif name == "note":
+            under = notes(sec)
+            if arg:
+                under = [n for n in under if slug(note_heading(n)) == arg][:1]
+            here = " ".join("".join(n.itertext()) for n in under) if under else None
         elif name == "toc":
             here = next((text(li) for li in sec.iter(H + "li") for n in li.iterchildren(H + "a", H + "span")
                          if len(n) and law(n[0]) == "num" and

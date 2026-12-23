@@ -149,7 +149,7 @@ An index from the names of Acts to their numbers would supply most of the first 
 
 ### Changes made to the design from this check
 
-- A path can carry a date (`@2013-05-02`), the form in section 13 of the USLM User Guide.
+- A path can carry a release point (`@119-121`) or a date (`@2013-05-02`), the form in section 13 of the USLM User Guide.
 - `target` can hold several paths.
 - `:table(n)` and `:row(n)` were added.
 - `:note` applies to a title and to a provision below a section, as well as to a section.

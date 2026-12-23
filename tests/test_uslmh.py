@@ -10,7 +10,7 @@ from lxml import etree
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from uslmh import check, compare, from_uslm, ids, instructions, to_uslm  # noqa: E402
+from uslmh import check, compare, from_uslm, ids, instructions, to_uslm, versions  # noqa: E402
 from uslmh.find import find, read  # noqa: E402
 from uslmh.names import H, U, law  # noqa: E402
 
@@ -113,3 +113,74 @@ def test_an_act_cited_by_its_first_section_gives_no_target():
     (op,) = amend(f'Section 5 of the Example Act (<ref href="/us/usc/t42/s241/etseq">42 U.S.C. 241 et seq.</ref>) is amended by '
                   f'{STRIKE} “<quotedText>July</quotedText>”.')
     assert op.get("target") is None
+
+
+# ---------------------------------------------------------------- versions
+
+def release(label: str, body: str):
+    return etree.fromstring(
+        f'<uslm-doc xmlns="http://www.w3.org/1999/xhtml" type="code" path="/us/usc/t16" release="{label}">'
+        f'<uslm-section id="s5"><h2><uslm-num>§ 5.</uslm-num> Parks</h2>{body}</uslm-section></uslm-doc>')
+
+
+def sub(letter: str, words: str) -> str:
+    return f'<uslm-subsection id="s5/{letter}"><uslm-num>({letter})</uslm-num><p>{words}</p></uslm-subsection>'
+
+
+def test_since_marks_the_level_that_changed_and_no_other():
+    a = release("119-99", sub("a", "One.") + sub("b", "Two."))
+    b = release("119-121", sub("a", "One.") + sub("b", "Two, as amended."))
+    c = release("119-154", sub("a", "One.") + sub("b", "Two, as amended."))
+    versions.stamp(a)
+    assert versions.stamp(b, a)["changed"] == 1
+    versions.stamp(c, b)
+    assert [e.get("id") for e in c.iter() if e.get("since")] == ["s5/b"]
+    assert versions.version(c, "s5/a") == "/us/usc/t16/s5/a@119-99"
+    assert versions.version(c, "/us/usc/t16/s5/b") == "/us/usc/t16/s5/b@119-121"
+    assert versions.version(c, "s5") == "/us/usc/t16/s5@119-121"
+    assert versions.holds(c, "s5/a", "119-100") is True
+    assert versions.holds(c, "s5/b", "119-100") is False
+    assert versions.holds(c, "s5/b", "118-22") is None
+
+
+def test_a_removed_level_changes_the_one_around_it_and_not_its_neighbor():
+    a = release("119-99", sub("a", "One.") + sub("b", "Two."))
+    b = release("119-121", sub("a", "One."))
+    versions.stamp(a)
+    assert versions.stamp(b, a)["removed"] == 1
+    assert versions.version(b, "s5") == "/us/usc/t16/s5@119-121"
+    assert versions.version(b, "s5/a") == "/us/usc/t16/s5/a@119-99"
+
+
+def test_a_renumbered_level_names_the_path_it_had():
+    a = release("119-99", sub("a", "One.") + sub("b", "Two."))
+    b = release("119-121", sub("a", "One.") + sub("b", "New.") + sub("c", "Two."))
+    versions.stamp(a)
+    versions.stamp(b, a)
+    assert {e.get("id"): e.get("was") for e in b.iter(U + "subsection")} == {"s5/a": None, "s5/b": None, "s5/c": "s5/b@119-99"}
+    c = release("119-154", sub("a", "One.") + sub("b", "New.") + sub("d", "Two."))
+    versions.stamp(c, b)
+    assert next(e for e in c.iter() if e.get("id") == "s5/d").get("was") == "s5/c@119-121"
+
+
+def test_release_points_sort_in_the_order_they_were_published():
+    labels = ["113-21", "118-22", "118-22u1", "119-99", "119-102not101", "119-102"]
+    assert sorted(reversed(labels), key=versions.order) == labels
+
+
+def test_two_versions_of_a_section_can_stand_in_one_document():
+    page = from_uslm.document(etree.fromstring(
+        '<uslm-doc xmlns="http://www.w3.org/1999/xhtml" type="code" path="/us/usc/t5" release="119-154">'
+        '<uslm-section id="s1" expires="2027-01-01"><p>Now.</p></uslm-section>'
+        '<uslm-section id="s1@2027-01-01" effective="2027-01-01"><p>Then.</p></uslm-section></uslm-doc>'), "x")
+    page = etree.fromstring(etree.tostring(page))
+    assert SCHEMA.validate(page), SCHEMA.error_log
+
+
+def test_guids_survive_when_asked_for():
+    src = etree.fromstring('<section xmlns="http://schemas.gpo.gov/xml/uslm" identifier="/us/usc/t16/s5" id="id-1">'
+                           '<num value="5">§ 5.</num><heading>Parks</heading><content>One.</content></section>')
+    art, _ = from_uslm.convert(src, "/us/usc/t16", guids=True)
+    assert art[0].get("data-guid") == "id-1"
+    assert to_uslm.convert(art)[0].get("id") == "id-1"
+    assert "data-guid" not in from_uslm.convert(src, "/us/usc/t16")[0][0].attrib
