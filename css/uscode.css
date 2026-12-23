@@ -1,0 +1,14 @@
+/* The United States Code as the Office of the Law Revision Counsel prints it. */
+@import "base.css";
+
+h1, [data-law="chapter"] > h2, [data-law="subchapter"] > :is(h2, h3), [data-law="part"] > :is(h2, h3, h4) { text-align: center; }
+[data-law="section"] > :is(h2, h3, h4, h5, h6) { font-weight: 700; font-size: 1.06em; padding-left: 1.6em; text-indent: -1.6em; }
+[data-law="section"] > :is(h2, h3, h4, h5, h6) > [data-law="num"]::after { content: " "; }
+
+/* Headings of subsections and below stand on a line of their own. */
+:is([data-law="subsection"], [data-law="paragraph"], [data-law="subparagraph"], [data-law="clause"], [data-law="subclause"]) > :is(h2, h3, h4, h5, h6) { font-weight: 700; }
+:is([data-law="subsection"], [data-law="paragraph"], [data-law="subparagraph"], [data-law="clause"], [data-law="subclause"]) > :is(h2, h3, h4, h5, h6) + p { display: block; }
+
+[data-law="notes"] > [data-law="note"] > :is(h2, h3, h4, h5, h6) { text-align: center; font-variant-caps: small-caps; font-weight: 700; margin: 1.2em 0 .4em; }
+[data-law="notes"] p { text-indent: 1.2em; }
+[data-topic="editorial-notes"] > :first-child, [data-topic="statutory-notes"] > :first-child { font-variant-caps: normal; font-size: 1.1em; }
