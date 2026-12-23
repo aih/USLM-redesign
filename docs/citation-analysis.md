@@ -32,7 +32,7 @@ About two thirds of citations name one level, and the longest name nine.
 
 **Existing references.** In the converted volumes 8,508 of 99,205 citations are inside a `ref`. In the USLM 1 titles 25,770 of 134,722 are. The USLM 2 samples have a `ref` in the text of the law for footnotes alone.
 
-**Citations of notes.** 5,652 of the 29,598 Code references in the converted volumes print the word “note”, as in “26 U.S.C. 3304 note”. All of them have the `href` of the section, `/us/usc/t26/s3304`. The section and the note are different law: the note holds a provision of another Act. The proposed path is `/us/usc/t26/s3304:note`.
+**Citations of notes.** 5,652 of the 29,598 Code references in the converted volumes print the word “note”, as in “26 U.S.C. 3304 note”: 4,120 in marginal notes, 1,380 in the text of the law and 152 in quoted text. The words mean a provision of another Act, printed in the Code as a note under section 3304. No `href` records the word: 5,451 are the path of the section, `/us/usc/t26/s3304`, and 201 are the path of a title or a smaller provision. The proposed path is `/us/usc/t26/s3304:note`. `analysis/results/note-references.json` has the counts and examples by volume.
 
 ## Parts with no designator
 
