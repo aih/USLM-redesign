@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Fill the corpus directory. Usage: analysis/fetch.sh [DIR] (default: data/)
+# The USLM 2 samples of the Code come from a checkout of aih/uscode-redesign,
+# whose samples/uslm2/USLM2 directory USCODE_SAMPLES names.
+set -euo pipefail
+dir=${1:-$(dirname "$0")/../data}
+mkdir -p "$dir"
+for v in 1 26 49 64 72 80 94 104 110 116 124 131 136 137; do
+  f="$dir/STATUTE-$v.xml"
+  [ -s "$f" ] || { curl -fsSL -o "$f" \
+    "https://huggingface.co/datasets/dreamproit/us-statutes-at-large/resolve/main/xmls/STATUTE-$v.xml"; sleep 1; }
+done
+for t in 05 15 18 26 42; do
+  f="$dir/usc$t.xml"
+  [ -s "$f" ] || { curl -fsSL -o "$dir/usc$t.zip" \
+    "https://uscode.house.gov/download/releasepoints/us/pl/119/154/xml_usc$t@119-154.zip"
+    unzip -qo "$dir/usc$t.zip" -d "$dir"; rm "$dir/usc$t.zip"; sleep 1; }
+done
+samples=${USCODE_SAMPLES:-../uscode-redesign/samples/uslm2/USLM2}
+for t in 01 16 49; do cp "$samples/usc$t.xml" "$dir/usc$t-v2.xml"; done
