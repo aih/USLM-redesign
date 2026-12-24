@@ -37,11 +37,11 @@ at Large, the Code in USLM 1 and the Code in USLM 2; [citation-analysis.md](cita
 | `level` | `uslm-level` | 9,500 | 800 | 240 | 29 |
 | `courtRules`, `courtRule` | `uslm-rule` | 0 | 0 | 0 | 0 |
 | `reorganizationPlan` | `uslm-plan` | 27 | 0 | 0 | 0 |
-| `appropriations` | `uslm-appropriation`, nested, with an id from its heading; `@level` is the nesting | 10,693 | 4,393 | 0 | 0 |
+| `appropriations` | `uslm-appropriation`, nested, with an id from its heading; `@level`, a type size, is dropped | 10,693 | 4,393 | 0 | 0 |
 | `preliminary` | `uslm-level` | 0 | 0 | 0 | 0 |
 | `num` | `uslm-num`; `@value` is the last step of the level's id | 294,576 | 191,048 | 325,047 | 81,783 |
 | `heading` | `h1` to `h6` | 117,638 | 87,308 | 207,224 | 53,722 |
-| `subheading`, `headingText` | text of the heading | 2,972 | 3,377 | 0 | 0 |
+| `subheading` | `uslm-cross-heading` after the heading; `headingText` is the text of the heading | 2,972 | 3,377 | 0 | 0 |
 | `chapeau`, `content`, `continuation` | removed; `p`, and position says which it is | 275,058 | 173,419 | 287,165 | 70,928 |
 | `text` | removed; `p` | 0 | 0 | 0 | 0 |
 | `crossHeading` | `uslm-cross-heading` | 0 | 0 | 0 | 11 |

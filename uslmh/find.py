@@ -9,7 +9,8 @@
     find(article, "s4/a:sentence(2)")        a sentence of its own text; `last` is allowed
     find(article, "s4/a:proviso(1)")         a proviso
     find(article, "s4:term(covered-entity)") the level that defines a term
-    find(article, "tI:under(salaries-and-expenses)")  matter under a heading
+    find(article, "tI:under(salaries-and-expenses)")  matter under a heading, when one level in title I has it
+    find(article, "s104/1:under(fiscal-year-1998)/A")  subparagraph (A) under a heading with no number
     find(article, "s1:toc(s101)")            an entry in a table of contents
     find(article, "s1/b:table(1):row(2)")    a table, or a row of its body
     find(article, "s1:note")                 the notes under a section of the Code
@@ -86,22 +87,45 @@ def note_heading(note) -> str:
     return next(("".join(c.itertext()) for c in note if is_heading(c)), "")
 
 
+def located(article, path: str) -> tuple:
+    """The level a path begins with, and the steps after it.
+
+    The words of a heading are part of an id, so the longest beginning that is
+    an id is taken. A heading no id has at that place is looked for below it
+    (`tI:under(salaries-and-expenses)`), and taken when one level there has it.
+    """
+    cuts = [m.start() for m in re.finditer(r":(?=[a-z])", path)]
+    for end in (len(path), *reversed(cuts)):
+        if end and (sec := level(article, path[:end])) is not None:
+            break
+    else:
+        sec, end = article, 0
+        if not path.startswith(":"):
+            return None, []
+    steps = STEP.findall(path[end:])
+    while steps and steps[0][0] == "under":
+        found = under(sec, steps[0][1])
+        if len(found) != 1:
+            return None, []
+        sec = found[0]
+        steps.pop(0)
+    return sec, steps
+
+
+def under(sec, heading: str) -> list:
+    """The levels with no number below one, or in a document, whose heading has these words."""
+    return [e for e in sec.iter() if e is not sec and re.search(rf":under\({re.escape(heading)}\)(?:~\d+)?$", e.get("id") or "")]
+
+
 def find(article, path: str) -> str | None:
     doc = article.get("path")
     if path.startswith(doc):
         path = path[len(doc):]
-    path = path.lstrip("/#")
-    base = STEP.split(path)[0]
-    steps = STEP.findall(path[len(base):])
-    # Headings of appropriations are part of the id.
-    whole = next((e for e in article.iter() if e.get("id") == path and is_level(e)), None)
-    if whole is not None:
-        return text(whole)
-    while steps and steps[0][0] == "under":
-        base += f":under({steps.pop(0)[1]})"
-    sec = level(article, base) if base else article
+    sec, steps = located(article, path.lstrip("/#"))
     if sec is None:
         return None
+    if not steps and sec is not article:
+        return text(sec)
     scope: list = own(sec)
     here: str | None = None
     for name, arg in steps:
@@ -175,25 +199,58 @@ def find(article, path: str) -> str | None:
     return here if steps else text(sec)
 
 
-def read(article, path: str) -> list[str] | None:
-    """A provision with the words it is read with: the lead-in of each level above it, itself, and the text after each list.
+def runs(up) -> list[list]:
+    """The text blocks and the levels of a level, as runs of one or the other."""
+    out: list = []
+    for c in own(up):
+        if not out or is_level(out[-1][0]) != is_level(c):
+            out.append([])
+        out[-1].append(c)
+    return out
 
-    Position gives all of it. The section is the outermost level read.
+
+def around(up, child) -> tuple[str, str]:
+    """The words of a level that one of the levels in it is read with: those before it and those after.
+
+    Text that ends with a dash or colon begins a list, and the first text of a
+    level does. A list that begins with a small letter goes on with the sentence
+    of the one before it.
     """
-    base = STEP.split(path[len(article.get("path")):] if path.startswith(article.get("path")) else path)[0].lstrip("/#")
-    sec = level(article, base)
-    if sec is None:
+    seq = runs(up)
+    at = next(i for i, r in enumerate(seq) if child in r)
+    said = [None if is_level(r[0]) else re.sub(r"\s+", " ", " ".join(text(c) for c in r)).strip() for r in seq]
+    begins = [w is not None and (i == 0 or bool(re.search(r"[—–:-]$", w))) for i, w in enumerate(said)]
+    goes_on = [bool(w) and re.sub(r"^[“‘(\[\s]+", "", w)[:1].islower() for w in said]
+    before, after = [], []
+    for i in range(at - 1, -1, -1):
+        if begins[i]:
+            before.insert(0, said[i])
+            if not goes_on[i]:
+                break
+    for i in range(at + 1, len(seq)):
+        if begins[i] and not goes_on[i]:
+            break
+        if said[i]:
+            after.append(said[i])
+    return " ".join(before), " ".join(after)
+
+
+def read(article, path: str) -> list[str] | None:
+    """A provision with the words it is read with: number, heading and lead-in of each level above it, itself, and the text after.
+
+    The section is the outermost level read. Matter under a heading with no
+    section around it is read with every heading above it.
+    """
+    sec, _ = located(article, (path[len(article.get("path")):] if path.startswith(article.get("path")) else path).lstrip("/#"))
+    if sec is None or sec is article:
         return None
     before, after = [], []
     child = sec
     while law(child) != "section" and is_level(child.getparent()):
         up = child.getparent()
-        blocks = own(up)
-        at = [i for i, c in enumerate(blocks) if is_level(c)]
-        num = next((text(c) for c in up.iterchildren(U + "num")), None) or \
-            next((text(h[0]) for h in up if is_heading(h) and len(h) and law(h[0]) == "num"), "")
-        lead = " ".join(text(c) for c in blocks[: at[0]]).strip()
-        before.insert(0, f"{num} {lead}" if lead else "")
-        after.append(" ".join(text(c) for c in blocks[at[-1] + 1:]).strip())
+        lead, tail = around(up, child)
+        name = " ".join(text(c).strip() for c in up if law(c) == "num" or is_heading(c))
+        before.insert(0, f"{name} {lead}")
+        after.append(tail)
         child = up
     return [s for s in (re.sub(r"\s+", " ", x).strip() for x in (*before, text(sec), *after)) if s]

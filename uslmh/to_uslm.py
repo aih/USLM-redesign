@@ -148,6 +148,10 @@ class Back:
                 copy.text = rest
             self.inline(heading, copy)
             el.append(heading)
+        while heads and i < len(kids) and law(kids[i]) == "cross-heading":
+            el.append(make("subheading"))
+            self.inline(el[-1], kids[i])
+            i += 1
         self.body(el, kids[i:])
         return el
 

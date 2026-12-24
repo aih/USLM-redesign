@@ -45,7 +45,11 @@ The kind of level is the element's name, so a selector, a query and an editor's 
 
 ## No `chapeau`, `content`, `continuation`
 
-Position gives the name in 751,120 of 751,345 text blocks, and the law speaks of “the matter preceding paragraph (1)”, never of a chapeau. [text-elements.md](text-elements.md) is the analysis.
+Position gives the name in 751,120 of 751,345 text blocks, and the law speaks of “the matter preceding paragraph (1)”, never of a chapeau. [text-elements.md](text-elements.md) is the analysis, and also compares `p` with a custom element for text.
+
+## Headings without a number
+
+Appropriations acts and budget resolutions cite and group text by headings. The heading is the only name such text has, so it is part of the path. [appropriations.md](appropriations.md) is the analysis.
 
 ## Tables of contents
 

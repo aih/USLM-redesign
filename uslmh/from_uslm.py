@@ -382,6 +382,7 @@ class Converter:
                 sec.extend(f.out)
         self.rank.pop()
         self.path, self.big = saved
+        group(sec, self)
         return sec
 
     def fill(self, target, el, asides: list, heading: bool = False) -> None:
@@ -411,8 +412,8 @@ class Converter:
             path = "/".join([*base, segment(kind, value)])
         elif kind == "section" and self.first_unnumbered(el):
             path = "/".join([*(self.big if self.restarts else []), "s1"])
-        elif kind == "appropriation" and head is not None and slug("".join(head.itertext())):
-            path = "/".join(self.path) + f":under({slug(''.join(head.itertext()))})"
+        elif kind in ("appropriation", "level") and head is not None and slug(heading_words(head)):
+            path = "/".join(self.path) + f":under({slug(heading_words(head))})"
         else:
             return
         path = self.paths.take(path)
@@ -636,6 +637,62 @@ class Converter:
         return copy
 
 
+def heading_words(head) -> str:
+    """The words of a heading, without the marginal notes and footnotes set in it."""
+    return "".join(without(head, "sidenote", "footnote", "page").itertext())
+
+
+def group(sec, conv: Converter) -> None:
+    """Lists that begin again under parallel headings, each written as an unnumbered level with its heading.
+
+        <p>Fiscal year 1997:</p> (A) (B) <p>Fiscal year 1998:</p> (A) (B)
+
+    The headings are the same words but for a figure or a letter, and the lists
+    under them begin with the same number. Any other text between lists stays a `p`.
+    """
+    kids_ = list(sec)
+    # A `p` with a page mark and no words separates nothing.
+    said_ = [i for i, c in enumerate(kids_) if not (c.tag == H + "p" and not "".join(c.itertext()).strip())]
+    pairs = [(a, b) for a, b in zip([None, *said_], said_)
+             if law(kids_[b]) in SMALL and (a is None or law(kids_[a]) not in SMALL)]
+    lists = [b for _, b in pairs]
+    heads = [kids_[a] for a, _ in pairs if a is not None]
+    if len(lists) < 2 or len(heads) != len(lists) or any(h.tag != H + "p" or "data-cont" in h.attrib for h in heads):
+        return
+    said = ["".join(h.itertext()).strip() for h in heads]
+    alike = {re.sub(r"\d+|\b[a-z]$", "#", w.lower().rstrip(":. ")) for w in said}
+    first = {designator("".join(next(kids_[i].iter(U + "num"), kids_[i]).itertext())) for i in lists}
+    if len(alike) > 1 or "#" not in min(alike) or len(set(said)) < len(said) or len(first) > 1 or \
+            any(len(w.split()) > 8 or w.endswith((".", ";", ",")) for w in said):
+        return
+    for n, (start, h) in enumerate(zip(lists, heads)):
+        end = kids_.index(heads[n + 1]) if n + 1 < len(heads) else next(
+            (i for i in range(start, len(kids_)) if law(kids_[i]) in ("source-credit", "notes")), len(kids_))
+        start = kids_.index(h) + 1
+        box = uslm("level")
+        h.addprevious(box)
+        words = html(f"h{min(conv.rank[-1] + 2, 6)}")
+        words.text = h.text
+        words.extend(list(h))
+        sec.remove(h)
+        box.append(words)
+        box.extend(kids_[start:end])
+        if sec.get("id"):
+            old = sec.get("id")
+            box.set("id", conv.paths.take(f"{old}:under({slug(said[n])})"))
+            for child in box:
+                was = child.get("id") or ""
+                if law(child) not in SMALL or not was.startswith(old + "/"):
+                    continue
+                # `s1/a~2`, a repeat of a number in the list above, is `s1:under(…)/a`.
+                now = conv.paths.take(box.get("id") + re.sub(r"~\d+$", "", was[len(old):]))
+                for e in child.iter():
+                    for a in ("id", "through"):
+                        v = e.get(a) or ""
+                        if v == was or v.startswith((was + "/", was + ":")):
+                            e.set(a, now + v[len(was):])
+
+
 def without(el, *names):
     copy = etree.fromstring(etree.tostring(el, with_tail=False))
     for x in [x for x in copy.iter() if isinstance(x.tag, str) and name(x) in names]:
@@ -704,8 +761,9 @@ def convert(el, doc: str, guids: bool = False) -> tuple:
     conv.numbered_one = any(
         (c.get("value") or "") == "1" for s in sections(el) for c in kids(s) if name(c) == "num")
     art = uslm("doc", type=DOC_KIND.get(n, "act" if "/usc/" not in doc else "code"), path=conv.doc)
-    # The name is in the first lines of a title's file, above any level being converted.
-    named = next(el.getroottree().getroot().iter("{*}docPublicationName"), None) if "/usc/" in doc else None
+    # The name is in the `meta` of a title's file, above any level being converted.
+    meta = next((c for c in kids(el.getroottree().getroot()) if name(c) == "meta"), None) if "/usc/" in doc else None
+    named = next(meta.iter("{*}docPublicationName"), None) if meta is not None else None
     printed = RELEASE.search(named.text or "") if named is not None else None
     if printed:
         art.set("release", printed[1])

@@ -106,7 +106,7 @@ The table takes each kind of language in turn. *Tested* means the converter writ
 | A sentence by number | 4,375 in the Acts | `:sentence(n)` | tested |
 | A heading | 6,329 in the Acts | `:heading` | tested |
 | An entry in a table of contents | 1,620 in the Acts | `:toc(s101)` | form and lookup tested; the converter does not set it as a target |
-| Matter under a heading of appropriations | 1,891 in the Acts | `:under(…)` | tested as an `id`; form only as a target |
+| Matter under a heading of appropriations | 1,891 in the Acts | `:under(…)` | tested as an `id`; 375 of 497 citations of a heading in the same Act or title find one place ([appropriations.md](appropriations.md)); form only as a target |
 | A note of the Code | 5,652 in the converted volumes | `:note` | tested |
 | A version: “as in effect on the day before …” | 1,593 | `@` and a date on the path | form only |
 | A version: “as amended by section 5” | 5,097 | a link for each provision named | the relation is not marked |

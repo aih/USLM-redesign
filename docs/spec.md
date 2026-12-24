@@ -65,6 +65,8 @@ The same markup is used for all three positions of text in a level:
 | Text before the first sublevel | `chapeau` | `p` |
 | Text between or after sublevels | `continuation` | `p` |
 
+A line over one of several lists in a level, such as “Fiscal year 1998:”, is a heading. The heading and its list are a `uslm-level` with no number.
+
 [text-elements.md](text-elements.md) has the study behind this.
 
 A `p` is one undesignated block, and holds only phrasing content. Two undesignated paragraphs are two `p` elements. When a table, a quotation or a list interrupts a sentence, the text after it is `<p data-cont="">`.
@@ -83,6 +85,10 @@ A level's `id` is its citation, outermost first, with the designators as the law
 | division C, title III, section 306, where the law has another section 306 | `dC/tIII/s306` |
 | the second subsection (a) of section 4 | `s4/a~2` |
 | an Act's first section, printed without a number | `s1` |
+| title III, under “Federal Judicial Center”, under “Salaries and Expenses” | `tIII:under(federal-judicial-center):under(salaries-and-expenses)` |
+| section 104(1), under “Fiscal year 1998”, subparagraph (A) | `s104/1:under(fiscal-year-1998)/A` |
+
+A level with a heading and no number has `:under(…)` in its `id`, with the heading in small letters and hyphens for spaces and punctuation, cut at 80 characters. The headings above it come first. A path can leave those out when one level at that place has the heading: `tIII:under(federal-judicial-center)`.
 
 Prefixes: `d` division, `sd` subdivision, `t` title, `st` subtitle, `ch` chapter, `sch` subchapter, `pt` part, `spt` subpart, `art` article, `sart` subarticle, `s` section, `r` rule. Levels below a section have no prefix. An en dash in a number is a hyphen in a path. Case is kept.
 
@@ -112,7 +118,7 @@ Citations name parts that have no number of their own. A path names one with a s
 | 42 U.S.C. 1983 note; 51 U.S.C. note | `/us/usc/t42/s1983:note`, `/us/usc/t51:note` |
 | the note headed “Short Title” | `/us/usc/t42/s1983:note(short-title)` |
 
-Steps combine: `s4/a:lead:sentence(2)`. `python -m uslmh find FILE PATH` prints the text at a path. `python -m uslmh read FILE PATH` prints a provision with the lead-in of each level above it and the text that closes each list.
+Steps combine: `s4/a:lead:sentence(2)`. `python -m uslmh find FILE PATH` prints the text at a path. `python -m uslmh read FILE PATH` prints a provision with the number, heading and lead-in of each level above it, and the text that closes its list. A level can have more than one list. Text that ends with a dash or colon leads into the list after it, and a lead-in that begins with a small letter goes on with the sentence before it. [text-elements.md](text-elements.md#what-reading-a-provision-needs) has the rule in full.
 
 `:sentence` is counted by rule from the punctuation, with a list of abbreviations. The rule is part of the format (`uslmh/find.py`).
 

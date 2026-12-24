@@ -4,7 +4,8 @@
 
 1. An `id` occurs once.
 2. The `id` of a level below a section is its parent's `id`, a slash, and the
-   designator its number prints. Text set in notes and quotations has no path.
+   designator its number prints; a level with a heading and no number has
+   `:under(…)` in place of the slash and the designator. Text set in notes and quotations has no path.
 3. A link inside the document reaches an `id`, or a part named by a path (`:lead`).
 4. An operation holds what its `type` calls for.
 5. `data-cont` follows a block.
@@ -47,7 +48,7 @@ def check(root, links: bool = True) -> list[str]:
             up = sec.getparent()
             path = re.sub(r"~\d+$", "", sec.get("id"))
             base, _, last = path.rpartition("/")
-            if (law(up) in SMALL or law(up) == "section") and up.get("id") and base != up.get("id"):
+            if (law(up) in SMALL or law(up) in ("section", "level")) and up.get("id") and base != up.get("id"):
                 out.append(f"id does not extend its parent's: {sec.get('id')}")
             num = number(sec)
             if num is not None and designator("".join(num.itertext())).lower() != last.lower():

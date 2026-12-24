@@ -23,6 +23,7 @@ sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).resolve().parent.
 from corpus import GROUPS, ROOT  # noqa: E402
 from uslmh.find import sentences  # noqa: E402
 from uslmh.from_uslm import KIND, holds_blocks, kids, name  # noqa: E402
+from uslmh.ids import designator  # noqa: E402
 
 HUGE = etree.XMLParser(huge_tree=True)
 NAMES = ("chapeau", "content", "continuation", "text")
@@ -59,6 +60,31 @@ def ending(s: str) -> str:
     if re.search(r"[—–-]$", s):
         return "a dash"
     return {":": "a colon", ".": "a period", ";": "a semicolon", ",": "a comma"}.get(s[-1:], "a word" if s else "nothing")
+
+
+def page(el) -> str:
+    """The last page mark before an element."""
+    p = next((x for x in el.iterancestors("{*}section")), el)
+    p = next(iter(p.xpath("preceding::*[local-name()='page'][1]")), None) if el.getroottree().getroot().tag.endswith("statutesAtLarge") else None
+    return "".join(p.itertext()).strip() if p is not None else ""
+
+
+def number(level) -> str:
+    num = next((c for c in kids(level) if name(c) == "num"), None)
+    return designator("".join(num.itertext())) if num is not None else ""
+
+
+def between(parts, i: int, t: str, count) -> None:
+    """What the text between two lists does, and how the numbers go on after it."""
+    following = next(k for k in parts[i:] if name(k) in KIND)
+    first = next(k for k in parts if name(k) in KIND)
+    if re.match(r"Fiscal year \d{4}:$", t):
+        return count("a heading, and the numbers begin again")
+    does = "begins the next list" if ending(t) in ("a dash", "a colon") else "belongs to the list above"
+    sentence = "in the same sentence" if re.sub(r"^[“‘(\[\s]+", "", t)[:1].islower() else "as a new sentence"
+    count(f"{does}, {sentence}")
+    count("the numbers begin again" if number(following) == number(first) else
+          "the numbers go on or change kind")
 
 
 def study(job):
@@ -102,9 +128,12 @@ def study(job):
             place = "alone" if not levels else "before" if i < levels[0] else "after" if i > levels[-1] else "between"
             c[f"{place}: {name(k)}"] += 1
             expected = {"alone": "content", "before": "chapeau", "between": "continuation", "after": "continuation"}[place]
-            if name(k) != expected:
-                count("name differs from position", [where, name(k), place, tidy(k)[:80]])
             t = tidy(k)
+            if name(k) != expected:
+                count("name differs from position", [where, name(k), place, t[:80]])
+                kind = "a heading by fiscal year" if re.match(r"Fiscal year \d{4}:$", t) else \
+                    "ends like a lead-in" if ending(t) in ("a dash", "a colon") else "ordinary text"
+                count(f"name differs: {name(k)} {place}, {kind}", [where, page(k), t[:160]])
             if not t:
                 c[f"{place}: empty"] += 1
                 continue
@@ -130,6 +159,8 @@ def study(job):
                 first = re.sub(r"^[“‘(\[\s]+", "", t)[:1]
                 key = f"{place}, begins with " + ("a small letter" if first.islower() else "a capital" if first.isupper() else "a figure or mark")
                 count(key, [where, t[:140]])
+            if place == "between":
+                between(parts, i, t, lambda kind: count("between: " + kind, [where, page(k), t[:140]]))
             c[f"text blocks, {place}"] += 1
         c["levels with more than one text block"] += blocks > 1
         if levels:

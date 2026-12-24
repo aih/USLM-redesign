@@ -29,7 +29,13 @@
    "before: continuation": 1,
    "between, begins with a capital": 178,
    "between, begins with a small letter": 209,
+   "between: begins the next list, as a new sentence": 43,
+   "between: begins the next list, in the same sentence": 92,
+   "between: belongs to the list above, as a new sentence": 135,
+   "between: belongs to the list above, in the same sentence": 117,
    "between: continuation": 387,
+   "between: the numbers begin again": 8,
+   "between: the numbers go on or change kind": 379,
    "language: chapeau": 0,
    "language: designating existing text": 1,
    "language: flush matter": 9,
@@ -47,6 +53,7 @@
    "levels with sublevels and text of their own": 45201,
    "lists with a lead-in and matter after": 5082,
    "name differs from position": 1,
+   "name differs: continuation before, ordinary text": 1,
    "text blocks, after": 5190,
    "text blocks, alone": 197396,
    "text blocks, before": 44983,
@@ -215,6 +222,90 @@
      "divided by the number of days in the acquiring person’s taxable year."
     ]
    ],
+   "between: belongs to the list above, in the same sentence": [
+    [
+     "/us/usc/t42/s254o/b/1",
+     "",
+     "t−s"
+    ],
+    [
+     "/us/usc/t42/s254o/b/1",
+     "",
+     "t"
+    ],
+    [
+     "/us/usc/t42/s254o/b/1",
+     "",
+     "in which “A” is the amount the United States is entitled to recover, “ϕ” is the sum of the amounts paid under this subpart to or on behalf o"
+    ],
+    [
+     "/us/usc/t42/s287a/d/2/C/ii",
+     "",
+     "the Secretary shall select at least 1 individual who is eminent in such fields."
+    ],
+    [
+     "/us/usc/t42/s288/c/4",
+     "",
+     "t−s"
+    ],
+    [
+     "/us/usc/t26/s25/c/2/B",
+     "",
+     "shall be treated as proceeds of such issue and the sum of such products shall be treated as the total proceeds of such issue, and"
+    ],
+    [
+     "/us/usc/t26/s41/b/3/D",
+     "",
+     "for qualified research which is energy research, subparagraph (A) shall be applied by substituting “100 percent” for “65 percent”."
+    ],
+    [
+     "/us/usc/t26/s41/f/3/A",
+     "",
+     "divided by the number of days in the acquiring person’s taxable year."
+    ]
+   ],
+   "between: the numbers go on or change kind": [
+    [
+     "/us/usc/t42/s254o/b/1",
+     "",
+     "t−s"
+    ],
+    [
+     "/us/usc/t42/s254o/b/1",
+     "",
+     "A= 3ϕ A——B"
+    ],
+    [
+     "/us/usc/t42/s254o/b/1",
+     "",
+     "t"
+    ],
+    [
+     "/us/usc/t42/s254o/b/1",
+     "",
+     "in which “A” is the amount the United States is entitled to recover, “ϕ” is the sum of the amounts paid under this subpart to or on behalf o"
+    ],
+    [
+     "/us/usc/t42/s287a/d/2/C/ii",
+     "",
+     "the Secretary shall select at least 1 individual who is eminent in such fields."
+    ],
+    [
+     "/us/usc/t26/s25/c/2/B",
+     "",
+     "shall be treated as proceeds of such issue and the sum of such products shall be treated as the total proceeds of such issue, and"
+    ],
+    [
+     "/us/usc/t26/s36B/c/2/C",
+     "",
+     "This clause shall also apply to an individual who is eligible to enroll in the plan by reason of a relationship the individual bears to the "
+    ],
+    [
+     "/us/usc/t26/s41/b/3/D",
+     "",
+     "for qualified research which is energy research, subparagraph (A) shall be applied by substituting “100 percent” for “65 percent”."
+    ]
+   ],
    "between, begins with a capital": [
     [
      "/us/usc/t42/s254o/b/1",
@@ -246,6 +337,48 @@
     ],
     [
      "/us/usc/t26/s42/h/6/E",
+     "Subclause (II) shall not apply to the extent more stringent requirements are provided in the agreement or in State law."
+    ]
+   ],
+   "between: belongs to the list above, as a new sentence": [
+    [
+     "/us/usc/t42/s254o/b/1",
+     "",
+     "A= 3ϕ A——B"
+    ],
+    [
+     "/us/usc/t42/s288/c/4",
+     "",
+     "A=ϕ A——B"
+    ],
+    [
+     "/us/usc/t42/s300gg–111/c",
+     "",
+     "An entity selected pursuant to the previous sentence to make a determination described in such sentence shall be referred to in this subsect"
+    ],
+    [
+     "/us/usc/t42/s405/j/6",
+     "",
+     "The Commissioner shall also conduct periodic onsite reviews of individual and organizational payees, including payees who are related to the"
+    ],
+    [
+     "/us/usc/t42/s603/a/5/C",
+     "",
+     "Contracts or vouchers for job placement services supported by such funds must require that at least ½ of the payment occur after an eligible"
+    ],
+    [
+     "/us/usc/t26/s36B/c/2/C",
+     "",
+     "This clause shall also apply to an individual who is eligible to enroll in the plan by reason of a relationship the individual bears to the "
+    ],
+    [
+     "/us/usc/t26/s42/d/4/C",
+     "",
+     "For purposes of the preceding sentence, all community service facilities which are part of the same qualified low-income housing project sha"
+    ],
+    [
+     "/us/usc/t26/s42/h/6/E",
+     "",
      "Subclause (II) shall not apply to the extent more stringent requirements are provided in the agreement or in State law."
     ]
    ],
@@ -281,6 +414,48 @@
     [
      "/us/usc/t26/s163/i/2/A",
      "ned in section 1272(a)(5)) ending after the date 5 years after the date of issue, exceeds—"
+    ]
+   ],
+   "between: begins the next list, in the same sentence": [
+    [
+     "/us/usc/t42/s291g",
+     "",
+     "the Surgeon General may forthwith notify the State agency that—"
+    ],
+    [
+     "/us/usc/t42/s291o/g",
+     "",
+     "under competent professional supervision, and in the case of which—"
+    ],
+    [
+     "/us/usc/t42/s402/a",
+     "",
+     "shall be entitled to an old-age insurance benefit for each month, beginning with—"
+    ],
+    [
+     "/us/usc/t42/s402/b/1",
+     "",
+     "shall (subject to subsection (s)) be entitled to a wife’s insurance benefit for each month, beginning with—"
+    ],
+    [
+     "/us/usc/t42/s402/b/1",
+     "",
+     "whichever is earlier, and ending with the month preceding the month in which any of the following occurs—"
+    ],
+    [
+     "/us/usc/t26/s83/d/2",
+     "",
+     "the excess of the fair market value of the property (computed without regard to the restrictions) at the time of cancellation over the sum o"
+    ],
+    [
+     "/us/usc/t26/s302/b/2/C",
+     "",
+     "is less than 80 percent of—"
+    ],
+    [
+     "/us/usc/t26/s404/c",
+     "",
+     "such contributions shall not be deductible under this section nor be made nondeductible by this section, but the deductibility thereof shall"
     ]
    ],
    "before, all complete sentences": [
@@ -351,6 +526,90 @@
      2
     ]
    ],
+   "between: begins the next list, as a new sentence": [
+    [
+     "/us/usc/t42/s401/g/1/A",
+     "",
+     "Such payments shall be carried into the Treasury as the net amount of repayments due the general fund account for reimbursement of expenses "
+    ],
+    [
+     "/us/usc/t42/s411/a",
+     "",
+     "If the taxable year of a partner is different from that of the partnership, the distributive share which he is required to include in comput"
+    ],
+    [
+     "/us/usc/t42/s411/a",
+     "",
+     "For purposes of the preceding sentence, gross income means—"
+    ],
+    [
+     "/us/usc/t42/s415/d/1/B",
+     "",
+     "The quotient so obtained shall be deemed to be the individual’s wages credited to each of the years which were used in computing the amount "
+    ],
+    [
+     "/us/usc/t42/s424a/a",
+     "",
+     "In no case shall the reduction in the total of such benefits under sections 423 and 402 of this title for a month (in a continuous period of"
+    ],
+    [
+     "/us/usc/t26/s411/a/9",
+     "",
+     "For purposes of this paragraph, a qualified disability benefit is a disability benefit provided by a plan which does not exceed the benefit "
+    ],
+    [
+     "/us/usc/t26/s1402/a",
+     "",
+     "If the taxable year of a partner is different from that of the partnership, the distributive share which he is required to include in comput"
+    ],
+    [
+     "/us/usc/t26/s1402/a",
+     "",
+     "For purposes of the preceding sentence, gross income means—"
+    ]
+   ],
+   "between: the numbers begin again": [
+    [
+     "/us/usc/t42/s401/g/1/A",
+     "",
+     "Such payments shall be carried into the Treasury as the net amount of repayments due the general fund account for reimbursement of expenses "
+    ],
+    [
+     "/us/usc/t42/s1395ss/l/4",
+     "",
+     "the policy shall not be deemed to meet the standards in subsection (c) unless each individual who is entitled to benefits under this subchap"
+    ],
+    [
+     "/us/usc/t42/s2000e–16/b",
+     "",
+     "The head of each such department, agency, or unit shall comply with such rules, regulations, orders, and instructions which shall include a "
+    ],
+    [
+     "/us/usc/t42/s7651f/d",
+     "",
+     "The permitting authority shall base such determination upon a showing satisfactory to the permitting authority, in accordance with regulatio"
+    ],
+    [
+     "/us/usc/t15/s77aa",
+     "",
+     "schedule b"
+    ],
+    [
+     "/us/usc/t15/s77jjj/b",
+     "",
+     "For the purposes of this subsection, the term “underwriter” when used with reference to an obligor upon the indenture securities means every"
+    ],
+    [
+     "/us/usc/t15/s77jjj/b",
+     "",
+     "Except in the case of a default in the payment of the principal of or interest on any indenture security, or in the payment of any sinking o"
+    ],
+    [
+     "/us/usc/t15/s1693b/a",
+     "",
+     "In prescribing such regulations, the Board shall:"
+    ]
+   ],
    "language: flush matter": [
     "ght to Financial Privacy Act [12 U.S.C. 3404(a)(3)] and the flush language of section 1102 of such Act [12 U.S.C. 3402].",
     "ers for Medicare & Medicaid Services’ interpretation of the flush language following paragraph (2)(E) (as described in the letters sent by the C",
@@ -410,6 +669,13 @@
      "schedule a"
     ]
    ],
+   "name differs: continuation before, ordinary text": [
+    [
+     "/us/usc/t15/s77aa",
+     "",
+     "schedule a"
+    ]
+   ],
    "language: undesignated matter": [
     "the undesignated material after the last clause of such paragraph;"
    ]
@@ -446,8 +712,13 @@
    "before: more than one paragraph inside": 3,
    "between, begins with a capital": 19,
    "between, begins with a small letter": 15,
+   "between: begins the next list, as a new sentence": 7,
+   "between: belongs to the list above, as a new sentence": 12,
+   "between: belongs to the list above, in the same sentence": 15,
    "between: continuation": 35,
    "between: empty": 1,
+   "between: the numbers begin again": 3,
+   "between: the numbers go on or change kind": 31,
    "language: chapeau": 0,
    "language: designating existing text": 9,
    "language: flush matter": 53,
@@ -788,6 +1059,102 @@
      "If any amount as increased under the preceding sentence is not a multiple of $1,000, such amount shall be rounded to the nearest multiple of"
     ]
    ],
+   "between: begins the next list, as a new sentence": [
+    [
+     "highway infrastructure programs (including transfe",
+     "136 STAT. 699",
+     "Provided further, That, except as otherwise provided under this heading, the funds made available under this heading, in paragraphs (1), (5)"
+    ],
+    [
+     "(2) identifies for each major modernization projec",
+     "136 STAT. 753",
+     "Provided further, That not later than 30 days after the end of each quarter, the Secretary shall submit an updated report to the Committees "
+    ],
+    [
+     "Sec. 405. Except as otherwise provided in this Act",
+     "136 STAT. 768",
+     "Provided, That not later than 60 days after the date of enactment of this Act, each agency funded by this Act shall submit a report to the C"
+    ],
+    [
+     "Information Technology Fund For Department-wide an",
+     "136 STAT. 5169",
+     "Provided further, That not later than 30 days after the end of each quarter, the Secretary shall submit an updated report to the Committees "
+    ],
+    [
+     "Sec. 405. Except as otherwise provided in this Act",
+     "136 STAT. 5183",
+     "Provided, That not later than 60 days after the date of enactment of this Act, each agency funded by this Act shall submit a report to the C"
+    ],
+    [
+     "salaries and expenses (including transfer of trust",
+     "131 STAT. 364",
+     "Provided further, That, not later than 6 months after the date of enactment of this Act, the Comptroller General shall submit to the Committ"
+    ],
+    [
+     "procurement, construction and improvements For an ",
+     "131 STAT. 434",
+     "Provided, That the Secretary of Homeland Security shall, not later than 90 days after the date of enactment of this Act, submit to the Commi"
+    ]
+   ],
+   "between: the numbers begin again": [
+    [
+     "highway infrastructure programs (including transfe",
+     "136 STAT. 699",
+     "Provided further, That, except as otherwise provided under this heading, the funds made available under this heading, in paragraphs (1), (5)"
+    ],
+    [
+     "Information Technology Fund For Department-wide an",
+     "136 STAT. 5169",
+     "Provided further, That not later than 30 days after the end of each quarter, the Secretary shall submit an updated report to the Committees "
+    ],
+    [
+     "procurement, construction and improvements For an ",
+     "131 STAT. 434",
+     "Provided, That the Secretary of Homeland Security shall, not later than 90 days after the date of enactment of this Act, submit to the Commi"
+    ]
+   ],
+   "between: the numbers go on or change kind": [
+    [
+     "(2) identifies for each major modernization projec",
+     "136 STAT. 753",
+     "Provided further, That not later than 30 days after the end of each quarter, the Secretary shall submit an updated report to the Committees "
+    ],
+    [
+     "Sec. 405. Except as otherwise provided in this Act",
+     "136 STAT. 768",
+     "Provided, That not later than 60 days after the date of enactment of this Act, each agency funded by this Act shall submit a report to the C"
+    ],
+    [
+     "(1) A person who smuggles or knowingly brings into",
+     "136 STAT. 1326",
+     "shall be fined under this title, imprisoned for not more than 15 years, or both."
+    ],
+    [
+     "“PART E—PRICE NEGOTIATION PROGRAM TO LOWER PRICES ",
+     "136 STAT. 1833",
+     "Subject to subsection (c)(2) and section 1194(f)(5), each drug published on the list pursuant to the previous sentence shall be subject to t"
+    ],
+    [
+     "“PART E—PRICE NEGOTIATION PROGRAM TO LOWER PRICES ",
+     "136 STAT. 1833",
+     "shall not be subject to the negotiation process under section 1194 with respect to such negotiation period and shall continue to be consider"
+    ],
+    [
+     "SEC. 3. DEFINITIONS AND APPLICATIONS. As used in t",
+     "124 STAT. 8",
+     "determined on the basis of estimates prepared under section 4. Budgetary effects that increase outlays flowing from direct spending or decre"
+    ],
+    [
+     "salaries and expenses (including transfer of trust",
+     "131 STAT. 364",
+     "Provided further, That, not later than 6 months after the date of enactment of this Act, the Comptroller General shall submit to the Committ"
+    ],
+    [
+     "(B) Conditions.—This subsection shall not apply to",
+     "131 STAT. 1173",
+     "the plan or contract is operated as if such plan or contract amendment were in effect, and"
+    ]
+   ],
    "language: inserting “(1)” or “(a)” before text": [
     "eceding subclause (I), as redesignated by paragraph (1), by inserting “(i)” before “In this”; and",
     "ding subparagraph (A), as redesignated by paragraph (2), by inserting “(1)” before “In this”; and",
@@ -828,6 +1195,43 @@
      "the plan or contract is operated as if such plan or contract amendment were in effect, and"
     ]
    ],
+   "between: belongs to the list above, in the same sentence": [
+    [
+     "(1) A person who smuggles or knowingly brings into",
+     "136 STAT. 1326",
+     "shall be fined under this title, imprisoned for not more than 15 years, or both."
+    ],
+    [
+     "“PART E—PRICE NEGOTIATION PROGRAM TO LOWER PRICES ",
+     "136 STAT. 1833",
+     "shall not be subject to the negotiation process under section 1194 with respect to such negotiation period and shall continue to be consider"
+    ],
+    [
+     "“PART E—PRICE NEGOTIATION PROGRAM TO LOWER PRICES ",
+     "136 STAT. 1833",
+     "shall be subject to a civil monetary penalty equal to ten times the amount equal to the product of the number of units of such drug so furni"
+    ],
+    [
+     "(b) Conforming Amendments.—Chapter 63 of such titl",
+     "136 STAT. 2232",
+     "and"
+    ],
+    [
+     "(c) Clerical Amendments.—The table of sections at ",
+     "136 STAT. 2232",
+     "and"
+    ],
+    [
+     "SEC. 3. DEFINITIONS AND APPLICATIONS. As used in t",
+     "124 STAT. 8",
+     "determined on the basis of estimates prepared under section 4. Budgetary effects that increase outlays flowing from direct spending or decre"
+    ],
+    [
+     "(B) Conditions.—This subsection shall not apply to",
+     "131 STAT. 1173",
+     "the plan or contract is operated as if such plan or contract amendment were in effect, and"
+    ]
+   ],
    "language: flush matter": [
     "by striking the flush text following clause (iv); and",
     "in subsection (a), in the flush matter following paragraph (4), by inserting “and subsection (b)(3)” after “",
@@ -837,6 +1241,38 @@
     "by adding at the end the following flush sentence:“The application of subparagraph (L)(ii) may result in the ",
     "by adding at the end the following flush sentence:“The application of subparagraph (A)(xi)(II) may result in ",
     "by adding at the end the following flush sentence:“The application of subparagraph (B)(ii)(II) may result in "
+   ],
+   "between: belongs to the list above, as a new sentence": [
+    [
+     "“PART E—PRICE NEGOTIATION PROGRAM TO LOWER PRICES ",
+     "136 STAT. 1833",
+     "Subject to subsection (c)(2) and section 1194(f)(5), each drug published on the list pursuant to the previous sentence shall be subject to t"
+    ],
+    [
+     "“PART E—PRICE NEGOTIATION PROGRAM TO LOWER PRICES ",
+     "136 STAT. 1833",
+     "In using evidence described in subparagraph (C), the Secretary shall not use evidence from comparative clinical effectiveness research in a "
+    ],
+    [
+     "“Chapter 4—INSPECTORS GENERAL “Sec. “401. Definiti",
+     "131 STAT. 4197",
+     "The lead Inspector General for a contingency operation shall be designated from among the Inspectors General specified in subsection (c)."
+    ],
+    [
+     "“Subchapter I—FINANCIAL DISCLOSURE REQUIREMENTS OF",
+     "131 STAT. 4197",
+     "With respect to revolving charge accounts, only those with an outstanding liability which exceeds $10,000 as of the close of the preceding c"
+    ],
+    [
+     "“Subchapter I—FINANCIAL DISCLOSURE REQUIREMENTS OF",
+     "131 STAT. 4197",
+     "Reporting is not required under this paragraph of any transaction solely by and between the reporting individual, the individual’s spouse, o"
+    ],
+    [
+     "“(B) Adjustment for inflation.—In the case of any ",
+     "131 STAT. 2071",
+     "If any amount as increased under the preceding sentence is not a multiple of $1,000, such amount shall be rounded to the nearest multiple of"
+    ]
    ],
    "language: designating existing text": [
     "by designating the matter preceding subparagraph (A), as so redesignated, as paragrap",
@@ -900,9 +1336,16 @@
    "between, begins with a capital": 134,
    "between, begins with a figure or mark": 2,
    "between, begins with a small letter": 25,
+   "between: a heading, and the numbers begin again": 100,
+   "between: begins the next list, as a new sentence": 18,
+   "between: begins the next list, in the same sentence": 15,
+   "between: belongs to the list above, as a new sentence": 18,
+   "between: belongs to the list above, in the same sentence": 10,
    "between: chapeau": 105,
    "between: continuation": 56,
    "between: more than one paragraph inside": 1,
+   "between: the numbers begin again": 11,
+   "between: the numbers go on or change kind": 50,
    "language: chapeau": 0,
    "language: designating existing text": 39,
    "language: flush matter": 45,
@@ -920,6 +1363,14 @@
    "levels with sublevels and text of their own": 36731,
    "lists with a lead-in and matter after": 2555,
    "name differs from position": 224,
+   "name differs: chapeau alone, ends like a lead-in": 18,
+   "name differs: chapeau alone, ordinary text": 93,
+   "name differs: chapeau between, a heading by fiscal year": 100,
+   "name differs: chapeau between, ends like a lead-in": 4,
+   "name differs: chapeau between, ordinary text": 1,
+   "name differs: continuation alone, ends like a lead-in": 1,
+   "name differs: continuation alone, ordinary text": 1,
+   "name differs: continuation before, ends like a lead-in": 6,
    "text blocks, after": 2608,
    "text blocks, alone": 234195,
    "text blocks, before": 36673,
@@ -1192,6 +1643,48 @@
      "This title may be cited as the “Illinois Land Conservation Act of 1995”."
     ]
    ],
+   "name differs: chapeau alone, ordinary text": [
+    [
+     "watershed and flood prevention operations For addi",
+     "104 STAT. 213",
+     "For additional expenses to meet the present emergency needs of the Soil Conservation Service, Emergency Watershed Protection Program, $70,000,000, of which $10,"
+    ],
+    [
+     "salaries and expenses For expenses to carry out se",
+     "104 STAT. 214",
+     "For expenses to carry out section 201(k)(2) of the Agricultural Act of 1949 for 1990 crops damaged by a natural disaster in 1989, $11,000,000: Provided, That th"
+    ],
+    [
+     "economic development assistance programs For an ad",
+     "104 STAT. 214",
+     "For an additional amount for “Economic Development Assistance Programs”, $424,000 for planning assistance for Economic Development Districts authorized by secti"
+    ],
+    [
+     "salaries and expenses For an additional amount for",
+     "104 STAT. 217",
+     "For an additional amount for “Salaries and expenses”, $63,000."
+    ],
+    [
+     "federal ship financing fund For the “Federal Ship ",
+     "104 STAT. 217",
+     "For the “Federal Ship Financing Fund”, $750,000, to remain available until expended: Provided, That, notwithstanding any other provision of law, these funds sha"
+    ],
+    [
+     "(2) by adding close quotation marks at the end.",
+     "110 STAT. 514",
+     "by adding close quotation marks at the end."
+    ],
+    [
+     "SEC. 2901. SHORT TITLE This title may be cited as ",
+     "110 STAT. 594",
+     "This title may be cited as the “Illinois Land Conservation Act of 1995”."
+    ],
+    [
+     "“(a) Existing Stocks and Information.— “; and",
+     "110 STAT. 1491",
+     "“; and"
+    ]
+   ],
    "alone: more than one paragraph inside": [
     [
      "operations and administration The limitation on th",
@@ -1304,6 +1797,48 @@
     "in the matter following paragraph (6), by striking out “to be submitted to the Committees on ",
     "bility Act of 1980 (42 U.S.C. 9620(h)(3)) is amended in the matter following subparagraph (C)—"
    ],
+   "name differs: chapeau alone, ends like a lead-in": [
+    [
+     "(1) At least once during every 2-year period, the ",
+     "104 STAT. 1234",
+     "At least once during every 2-year period, the Secretary shall prepare and submit, to the Committee on Education and Labor of the House of Representatives and th"
+    ],
+    [
+     "(b) Section 5547 of title 5, United States Code, i",
+     "104 STAT. 1468",
+     "Section 5547 of title 5, United States Code, is amended by adding at the end the following:"
+    ],
+    [
+     "joint committee on taxation For salaries and expen",
+     "104 STAT. 2254",
+     "For salaries and expenses of the Joint Committee on Taxation, $5,203,000, to be disbursed by the Clerk of the House. For other joint items, as follows:"
+    ],
+    [
+     "(i) Commercial Practices Encouraged.— With respect",
+     "110 STAT. 396",
+     "With respect to contracts and subcontracts within the scope of the defense facility-wide pilot program, the Secretary of Defense may, to the extent the Secretar"
+    ],
+    [
+     "“(1) Plan.— For purposes of this section, the term",
+     "110 STAT. 2037",
+     "For purposes of this section, the term ‘plan’ means—"
+    ],
+    [
+     "(B) in subsection (c)—",
+     "110 STAT. 3333",
+     "in subsection (c)—"
+    ],
+    [
+     "(xii) That information acquired from a polygraph t",
+     "110 STAT. 4414",
+     "That information acquired from a polygraph test may be disclosed by the examiner or by the employing office only:"
+    ],
+    [
+     "(e) Has maintained a permanent residence continuou",
+     "397",
+     "Has maintained a permanent residence continuously since the date of discharge and is now a permanent resident of the United States or any Territory thereof; upo"
+    ]
+   ],
    "language: designating existing text": [
     "by designating the first sentence as clause (i) with the following heading (and appr",
     "by designating the second, and third sentences as subparagraph (B) and by striking ou",
@@ -1346,6 +1881,90 @@
     [
      "“(c) Shareholder’s Return Must Be Consistent With ",
      "any adjustment required to make the treatment of the items by such shareholder consistent with the treatment of the items on the corporate r"
+    ]
+   ],
+   "between: belongs to the list above, in the same sentence": [
+    [
+     "(2) in subparagraph (B)— (A) by inserting “(i)” af",
+     "104 STAT. 1388–278",
+     "and"
+    ],
+    [
+     "(2) In section 504(a), strike out “(1) by insertin",
+     "104 STAT. 5184",
+     "and"
+    ],
+    [
+     "(1) Payment of a fine or restitution.— Section 361",
+     "110 STAT. 1236",
+     "and"
+    ],
+    [
+     "“(3) (A) If the Secretary determines that— “(i) a ",
+     "110 STAT. 1321–315",
+     "the Secretary may, after providing the holder of the application an opportunity for an informal hearing, withdraw the approved application."
+    ],
+    [
+     "“(c) Shareholder’s Return Must Be Consistent With ",
+     "110 STAT. 1780",
+     "any adjustment required to make the treatment of the items by such shareholder consistent with the treatment of the items on the corporate r"
+    ],
+    [
+     "(1) The table of chapters at the beginning of subt",
+     "110 STAT. 2687",
+     "and"
+    ],
+    [
+     "SEC. 2. MARITIME SECURITY PROGRAM. Title VI of the",
+     "110 STAT. 3118",
+     "and"
+    ],
+    [
+     "(b) Period of Limitation.— The period of limitatio",
+     "1729",
+     "except that if before the expiration of the period of limitation for the assessment of the liability of the transferee, a court proceeding f"
+    ]
+   ],
+   "between: the numbers go on or change kind": [
+    [
+     "(2) in subparagraph (B)— (A) by inserting “(i)” af",
+     "104 STAT. 1388–278",
+     "and"
+    ],
+    [
+     "“SEC. 502. DEFINITIONS. “For purposes of this titl",
+     "104 STAT. 1388–610",
+     "These accounts shall be shown in the budget on a cash basis."
+    ],
+    [
+     "(1) For the purpose of this subsection, the term ‘",
+     "104 STAT. 1431",
+     "but does not include—"
+    ],
+    [
+     "“(a) Notwithstanding sections 1341, 1342, and 1349",
+     "104 STAT. 1437",
+     "may be adjusted, by the appropriate authority concerned, effective at the beginning of the first applicable pay period commencing on or afte"
+    ],
+    [
+     "“(d) Alternative Emission Limitations.— The permit",
+     "104 STAT. 2613",
+     "The permitting authority shall issue an operating permit for the unit in question, in accordance with section 408 and part B of title III—"
+    ],
+    [
+     "Sec. 101. (a) Such amounts as may be necessary und",
+     "110 STAT. 10",
+     "Provided, That whenever the amount which would be made available or the authority which would be granted under an Act which included funding"
+    ],
+    [
+     "(1) Payment of a fine or restitution.— Section 361",
+     "110 STAT. 1236",
+     "and"
+    ],
+    [
+     "Sec. 152. Notwithstanding any other provision of l",
+     "110 STAT. 1321–102",
+     "The District of Columbia Financial Responsibility and Management Assistance Authority established pursuant to Public Law 104–8, approved Apr"
     ]
    ],
    "language: flush matter": [
@@ -1418,6 +2037,206 @@
      "The Secretary shall issue such a certification within 20 days of the receipt of a request for such certification."
     ]
    ],
+   "between: belongs to the list above, as a new sentence": [
+    [
+     "“SEC. 502. DEFINITIONS. “For purposes of this titl",
+     "104 STAT. 1388–610",
+     "These accounts shall be shown in the budget on a cash basis."
+    ],
+    [
+     "ANNEX I MODIFICATIONS TO THE HARMONIZED TARIFF SCH",
+     "104 STAT. 5382",
+     "Effective as to articles entered, or withdrawn from warehouse for consumption, on or after October 1, 1990."
+    ],
+    [
+     "Sec. 101. (a) Such amounts as may be necessary und",
+     "110 STAT. 10",
+     "Provided, That whenever the amount which would be made available or the authority which would be granted under an Act which included funding"
+    ],
+    [
+     "Sec. 152. Notwithstanding any other provision of l",
+     "110 STAT. 1321–102",
+     "The District of Columbia Financial Responsibility and Management Assistance Authority established pursuant to Public Law 104–8, approved Apr"
+    ],
+    [
+     "“(4) (A) Any person who exports a drug, animal dru",
+     "110 STAT. 1321–313",
+     "The Secretary shall issue such a certification within 20 days of the receipt of a request for such certification."
+    ],
+    [
+     "(b) Conforming Amendments.— (1) Subparagraph (B) o",
+     "110 STAT. 1833",
+     "If subsection (d) applies to a disposition, the disposition shall be treated as made from employer securities in the opposite order of the p"
+    ],
+    [
+     "(c) Provisions Relating to Compensation.— (1) Insp",
+     "110 STAT. 3009–378",
+     "The amendment made by the preceding sentence shall apply notwithstanding section 410 or any other provision of title 39, United States Code."
+    ],
+    [
+     "“northern district “(a) The northern district comp",
+     "64 Stat. 415",
+     "“Court for the eastern division shall be held at Aberdeen."
+    ]
+   ],
+   "between: begins the next list, in the same sentence": [
+    [
+     "(1) For the purpose of this subsection, the term ‘",
+     "104 STAT. 1431",
+     "but does not include—"
+    ],
+    [
+     "“(a) Notwithstanding sections 1341, 1342, and 1349",
+     "104 STAT. 1437",
+     "may be adjusted, by the appropriate authority concerned, effective at the beginning of the first applicable pay period commencing on or afte"
+    ],
+    [
+     "Sec. 607. Funds appropriated to the Legal Services",
+     "104 STAT. 2148",
+     "except that this proviso may be superseded by regulations governing the bringing of class action suits promulgated by a majority of the Boar"
+    ],
+    [
+     "“(e) In any case in which— “(1) an officer or empl",
+     "64 Stat. 214",
+     "the total amount credited to the individual account of such officer or employee with interest at 4 per centum per annum to December 31, 1947"
+    ],
+    [
+     "“(2) Service performed in the employ of a State or",
+     "64 Stat. 494",
+     "except that if such State or political subdivision makes an acquisition after 1950 from private ownership of any part of its transportation "
+    ],
+    [
+     "“(2) Existing transportation systems—Cases in whic",
+     "64 Stat. 528",
+     "except that if such State or political subdivision makes an acquisition after 1950 from private ownership of any part of its transportation "
+    ],
+    [
+     "[39] § 1. Les émissions sont réparties en deux cla",
+     "2450",
+     "définies comme suit:"
+    ],
+    [
+     "[39] § 1. Emissions shall be divided into two clas",
+     "2451",
+     "defined as follows:"
+    ]
+   ],
+   "name differs: continuation before, ends like a lead-in": [
+    [
+     "“(2) scientific or professional positions establis",
+     "104 STAT. 1443",
+     "but does not apply to—"
+    ],
+    [
+     "“(13) Service performed in the employ of an instru",
+     "64 Stat. 528",
+     "wholly owned by a foreign government—"
+    ],
+    [
+     "(3) effective response to any such event or sequen",
+     "94 STAT. 791",
+     "Such plan shall include provision for Commission review and approval of the qualifications of personnel conducting any required training and retraining program."
+    ],
+    [
+     "(D) has participated in a requalification training",
+     "94 STAT. 791",
+     "Such plan shall include criteria for suspending or revoking operator licenses. In addition, the Commission shall also consider the feasibility of requiring such"
+    ],
+    [
+     "(3) a regional advisory council in each subsistenc",
+     "94 STAT. 2424",
+     "Each regional advisory council shall be composed of residents of the region and shall have the following authority:"
+    ],
+    [
+     "“(j) For sale for dollars to United States citizen",
+     "80 Stat. 1528",
+     "Provided, That—"
+    ]
+   ],
+   "between: begins the next list, as a new sentence": [
+    [
+     "Sec. 607. Funds appropriated to the Legal Services",
+     "104 STAT. 2148",
+     "Provided, That none of the funds appropriated in this Act for the Legal Services Corporation shall be used to bring a class action suitagain"
+    ],
+    [
+     "Sec. 607. Funds appropriated to the Legal Services",
+     "104 STAT. 2148",
+     "Provided further, That an alien who is lawfully present in the United States as a result of being granted conditional entry pursuant to sect"
+    ],
+    [
+     "“(d) Alternative Emission Limitations.— The permit",
+     "104 STAT. 2613",
+     "The permitting authority shall base such determination upon a showing satisfactory to the permitting authority, in accordance with regulatio"
+    ],
+    [
+     "“(d) Alternative Emission Limitations.— The permit",
+     "104 STAT. 2613",
+     "The permitting authority shall issue an operating permit for the unit in question, in accordance with section 408 and part B of title III—"
+    ],
+    [
+     "“(2) The Administrators of the National Aeronautic",
+     "104 STAT. 2653",
+     "Such updated projections shall be made on the basis of current international and domestic controls on substances covered by this title as we"
+    ],
+    [
+     "That the President of the United States is hereby ",
+     "64 Stat. 420",
+     "The President is authorized to convert not to exceed two hundred thousand tons of existing naval vessels, from among those vessels on the Na"
+    ],
+    [
+     "“(A) Loss for Taxable Year Beginning Before 1950.—",
+     "64 Stat. 937",
+     "For the purposes of the preceding sentence, the net operating loss for any taxable year beginning after December 31, 1941, shall be reduced "
+    ],
+    [
+     "“(B) Loss for Taxable Year Beginning After 1949.— ",
+     "64 Stat. 937",
+     "For the purpose of the preceding sentence, the net operating loss for any taxable year beginning after December 31, 1949, shall be reduced b"
+    ]
+   ],
+   "between: the numbers begin again": [
+    [
+     "Sec. 607. Funds appropriated to the Legal Services",
+     "104 STAT. 2148",
+     "Provided, That none of the funds appropriated in this Act for the Legal Services Corporation shall be used to bring a class action suitagain"
+    ],
+    [
+     "Sec. 607. Funds appropriated to the Legal Services",
+     "104 STAT. 2148",
+     "except that this proviso may be superseded by regulations governing the bringing of class action suits promulgated by a majority of the Boar"
+    ],
+    [
+     "Sec. 607. Funds appropriated to the Legal Services",
+     "104 STAT. 2148",
+     "Provided further, That an alien who is lawfully present in the United States as a result of being granted conditional entry pursuant to sect"
+    ],
+    [
+     "“(d) Alternative Emission Limitations.— The permit",
+     "104 STAT. 2613",
+     "The permitting authority shall base such determination upon a showing satisfactory to the permitting authority, in accordance with regulatio"
+    ],
+    [
+     "That the President of the United States is hereby ",
+     "64 Stat. 420",
+     "The President is authorized to convert not to exceed two hundred thousand tons of existing naval vessels, from among those vessels on the Na"
+    ],
+    [
+     "“(B) Loss for Taxable Year Beginning After 1949.— ",
+     "64 Stat. 937",
+     "For the purpose of the preceding sentence, the net operating loss for any taxable year beginning after December 31, 1949, shall be reduced b"
+    ],
+    [
+     "That the President of the United States, by and wi",
+     "1805",
+     "The present district judge for the southern district of West Virginia shall hold regular terms of court in said southern district at the fol"
+    ],
+    [
+     "That the President of the United States, by and wi",
+     "1805",
+     "The district judge for the said northern and southern districts of West Virginia, to be appointed under this Act, shall hold regular terms o"
+    ]
+   ],
    "after: more than one paragraph inside": [
     [
      "impact aid Sec. 306. Notwithstanding any other pro",
@@ -1459,6 +2278,103 @@
     " 6305 of title 5, United States Code (without regard to the introductory clause of subsection (a) of that section), upon completion by that",
     "The introductory phrase and the second and third sentences of section 104(b)(5) of ",
     "53 Stat. 1279; 7 U.S.C. 1571(a)) is amended by changing the introductory portion thereof to read as follows: “(a) Any agricultural seeds or "
+   ],
+   "name differs: continuation alone, ordinary text": [
+    [
+     "(h) Section 307(d)(1) is amended by inserting— “(D",
+     "104 STAT. 2574",
+     "after subparagraph (C) and redesignating the succeeding subparagraphs accordingly."
+    ]
+   ],
+   "name differs: chapeau between, ends like a lead-in": [
+    [
+     "Annex I Notes: 1. Bracketed matter is included to ",
+     "104 STAT. 5331",
+     "Effective as to articles entered, or withdrawn from warehouse for consumption, on or after August 1, 1990:"
+    ],
+    [
+     "“(b) For purposes of titles XIX and XX, any indivi",
+     "94 STAT. 445",
+     "shall be considered to be a blind or disabled individual receiving supplemental security income benefits for so long as the Secretary determines under regulatio"
+    ],
+    [
+     "(2) A transportation plan for the integrated devel",
+     "94 STAT. 3233",
+     "Where increases in capacity are required, the agency shall give preference to providing such capacity through public transportation and public programs and proj"
+    ],
+    [
+     "That the consent of the United States is hereby gi",
+     "640",
+     "The conditions and limitations upon which, and the extent to which, said consent is given are as follows:"
+    ]
+   ],
+   "name differs: chapeau between, ordinary text": [
+    [
+     "ANNEX I MODIFICATIONS TO THE HARMONIZED TARIFF SCH",
+     "104 STAT. 5382",
+     "Effective as to articles entered, or withdrawn from warehouse for consumption, on or after October 1, 1990."
+    ]
+   ],
+   "name differs: continuation alone, ends like a lead-in": [
+    [
+     "“Subchapter B— Operations of Carriers”. and substi",
+     "110 STAT. 3388",
+     "and substitute—"
+    ]
+   ],
+   "name differs: chapeau between, a heading by fiscal year": [
+    [
+     "(1) National Defense (050): Fiscal year 1997: (A) ",
+     "110 STAT. 4438",
+     "Fiscal year 1998:"
+    ],
+    [
+     "(1) National Defense (050): Fiscal year 1997: (A) ",
+     "110 STAT. 4438",
+     "Fiscal year 1999:"
+    ],
+    [
+     "(1) National Defense (050): Fiscal year 1997: (A) ",
+     "110 STAT. 4438",
+     "Fiscal year 2000:"
+    ],
+    [
+     "(1) National Defense (050): Fiscal year 1997: (A) ",
+     "110 STAT. 4438",
+     "Fiscal year 2001:"
+    ],
+    [
+     "(1) National Defense (050): Fiscal year 1997: (A) ",
+     "110 STAT. 4438",
+     "Fiscal year 2002:"
+    ]
+   ],
+   "between: a heading, and the numbers begin again": [
+    [
+     "(1) National Defense (050): Fiscal year 1997: (A) ",
+     "110 STAT. 4438",
+     "Fiscal year 1998:"
+    ],
+    [
+     "(1) National Defense (050): Fiscal year 1997: (A) ",
+     "110 STAT. 4438",
+     "Fiscal year 1999:"
+    ],
+    [
+     "(1) National Defense (050): Fiscal year 1997: (A) ",
+     "110 STAT. 4438",
+     "Fiscal year 2000:"
+    ],
+    [
+     "(1) National Defense (050): Fiscal year 1997: (A) ",
+     "110 STAT. 4438",
+     "Fiscal year 2001:"
+    ],
+    [
+     "(1) National Defense (050): Fiscal year 1997: (A) ",
+     "110 STAT. 4438",
+     "Fiscal year 2002:"
+    ]
    ],
    "between, begins with a figure or mark": [
     [
@@ -1505,7 +2421,12 @@
    "between, begins with a capital": 26,
    "between, begins with a figure or mark": 1,
    "between, begins with a small letter": 9,
+   "between: begins the next list, as a new sentence": 7,
+   "between: begins the next list, in the same sentence": 5,
+   "between: belongs to the list above, as a new sentence": 20,
+   "between: belongs to the list above, in the same sentence": 4,
    "between: continuation": 36,
+   "between: the numbers go on or change kind": 36,
    "language: chapeau": 0,
    "language: designating existing text": 0,
    "language: flush matter": 1,
@@ -1710,6 +2631,60 @@
      "The Secretary shall report to the Congress on every exchange carried out under authority of sections 459b to 459b–8 of this title within thi"
     ]
    ],
+   "between: belongs to the list above, as a new sentence": [
+    [
+     "/us/usc/t16/s283",
+     "",
+     "Notwithstanding the foregoing, however, the Secretary shall omit from the park sections 7 and 17, P.S.L. Block 121, in Hudspeth County, and "
+    ],
+    [
+     "/us/usc/t16/s407f",
+     "",
+     "Township 25 south, range 24 east: southeast quarter section 9; south half, northeast quarter section 10."
+    ],
+    [
+     "/us/usc/t16/s407f",
+     "",
+     "Township 26 south, range 22 east: south half, south half northeast quarter section 14."
+    ],
+    [
+     "/us/usc/t16/s410t",
+     "",
+     "The park shall be established as Minute Man National Historical Park by notice in the Federal Register when the Secretary of the Interior fi"
+    ],
+    [
+     "/us/usc/t16/s459b–1",
+     "",
+     "The Secretary shall report to the Congress on every exchange carried out under authority of sections 459b to 459b–8 of this title within thi"
+    ]
+   ],
+   "between: the numbers go on or change kind": [
+    [
+     "/us/usc/t16/s283",
+     "",
+     "Notwithstanding the foregoing, however, the Secretary shall omit from the park sections 7 and 17, P.S.L. Block 121, in Hudspeth County, and "
+    ],
+    [
+     "/us/usc/t16/s407f",
+     "",
+     "new mexico principal meridian, new mexico"
+    ],
+    [
+     "/us/usc/t16/s407f",
+     "",
+     "Township 25 south, range 24 east: southeast quarter section 9; south half, northeast quarter section 10."
+    ],
+    [
+     "/us/usc/t16/s407f",
+     "",
+     "Township 26 south, range 22 east: south half, south half northeast quarter section 14."
+    ],
+    [
+     "/us/usc/t16/s410t",
+     "",
+     "The park shall be established as Minute Man National Historical Park by notice in the Federal Register when the Secretary of the Interior fi"
+    ]
+   ],
    "between, begins with a small letter": [
     [
      "/us/usc/t16/s407f",
@@ -1730,6 +2705,28 @@
     [
      "/us/usc/t16/s1535/c",
      "that under the State program—"
+    ]
+   ],
+   "between: belongs to the list above, in the same sentence": [
+    [
+     "/us/usc/t16/s407f",
+     "",
+     "new mexico principal meridian, new mexico"
+    ],
+    [
+     "/us/usc/t16/s1802",
+     "",
+     "of the Continental Shelf which appertains to the United States, and publishes notice of such determination in the Federal Register, such sed"
+    ],
+    [
+     "/us/usc/t16/s3192",
+     "",
+     "may not be acquired by the Secretary without the consent of the owner."
+    ],
+    [
+     "/us/usc/t16/s3631",
+     "",
+     "and shall also include Steelhead (Salmo gairdneri);"
     ]
    ],
    "alone, ends like a lead-in: nothing after it": [
@@ -1764,6 +2761,60 @@
     " of title 5 without regard to the limitation imposed by the last sentence of section 3109(b) of such title, and may contract on a sol",
     " of title 5 without regard to the limitation imposed by the last sentence of section 3109(b) of such title, and may contract on a sol"
    ],
+   "between: begins the next list, as a new sentence": [
+    [
+     "/us/usc/t16/s460u–3",
+     "",
+     "The term “improved property” also includes the lands on which the dwelling is situated which meets both of the following criteria:"
+    ],
+    [
+     "/us/usc/t16/s497c",
+     "",
+     "Utilizing the abbreviations indicated in this subsection the ski area permit fee (SAPF) formula can be simply illustrated as:"
+    ],
+    [
+     "/us/usc/t16/s839d/f",
+     "",
+     "In the case of any resource referred to in subparagraph (B) of this paragraph, such reimbursement is authorized only if—"
+    ],
+    [
+     "/us/usc/t16/s1274/a/145",
+     "",
+     "89.5 miles of the following tributaries to be administered by the Secretary of the Interior in the following classifications:"
+    ],
+    [
+     "/us/usc/t16/s1802",
+     "",
+     "If the Secretary determines, after consultation with the Secretary of State, that living organisms of any other sedentary species are, at th"
+    ]
+   ],
+   "between: begins the next list, in the same sentence": [
+    [
+     "/us/usc/t16/s668dd/a",
+     "",
+     "shall continue to be a part of the System until otherwise specified by Act of Congress, except that nothing in this paragraph shall be const"
+    ],
+    [
+     "/us/usc/t16/s1416/b",
+     "",
+     "the Secretary may—"
+    ],
+    [
+     "/us/usc/t16/s1535/c",
+     "",
+     "that under the State program—"
+    ],
+    [
+     "/us/usc/t16/s1535/c",
+     "",
+     "that under the State program—"
+    ],
+    [
+     "/us/usc/t16/s1536/b",
+     "",
+     "the Secretary shall provide the Federal agency and the applicant concerned, if any, with a written statement that—"
+    ]
+   ],
    "between, begins with a figure or mark": [
     [
      "/us/usc/t16/s1274/a/145",
@@ -1787,16 +2838,16 @@
   "examples": {
    "named differently": [
     [
+     "/us/usc/t16/s460u–3",
+     "chapeau",
+     "continuation",
+     "Thetermimprovedpropertyalsoincludesthelandsonwhichthedwellin"
+    ],
+    [
      "/us/usc/t16/s824a–3/h/2/B",
      "content",
      "chapeau",
      "Anyelectricutilityqualifyingcogeneratororqualifyingsmallpowe"
-    ],
-    [
-     "/us/usc/t16/s410hh/4/d",
-     "chapeau",
-     "content",
-     "TheSecretaryandtheSecretaryofTransportationshalljointlyprepa"
     ],
     [
      "/us/usc/t16/s397/a",
@@ -1805,16 +2856,16 @@
      "WhentitletosuchlandslocatedontheislandofHawaiiwithinthefollo"
     ],
     [
-     "/us/usc/t16/s460u–3",
-     "chapeau",
-     "continuation",
-     "Thetermimprovedpropertyalsoincludesthelandsonwhichthedwellin"
-    ],
-    [
      "/us/usc/t16/s839b/h/12/B",
      "content",
      "chapeau",
      "TheAdministratorshallkeepsuchcommitteesfullyandcurrentlyinfo"
+    ],
+    [
+     "/us/usc/t16/s410hh/4/d",
+     "chapeau",
+     "content",
+     "TheSecretaryandtheSecretaryofTransportationshalljointlyprepa"
     ]
    ]
   }

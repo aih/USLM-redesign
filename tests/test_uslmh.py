@@ -11,7 +11,7 @@ from lxml import etree
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from uslmh import check, compare, from_uslm, ids, instructions, to_uslm, versions  # noqa: E402
-from uslmh.find import find, read  # noqa: E402
+from uslmh.find import find, read, under  # noqa: E402
 from uslmh.names import H, U, law  # noqa: E402
 
 EXAMPLES = sorted((ROOT / "examples").glob("*.xhtml"))
@@ -37,8 +37,10 @@ def test_example_returns_to_uslm(path):
     for t in source.iter("{http://purl.org/dc/elements/1.1/}title"):
         t.getparent().remove(t)
         break
-    assert set(compare.differences(source, back)) <= {"notes"} if path.stem.startswith("pl-") else \
-        compare.differences(source, back) == []
+    # The lead-ins “Fiscal year 1997:” return as headings, and a `p` set in a level with no text element as `content`.
+    allowed = {"hconres-104-178-s104": {"levels"}, "pl-117-328-dE-tIII": {"levels"}}.get(
+        path.stem, {"notes"} if path.stem.startswith("pl-") else set())
+    assert set(compare.differences(source, back)) <= allowed
 
 
 @pytest.mark.parametrize("printed, value", [
@@ -65,9 +67,65 @@ def test_find(name, path, begins):
 
 def test_read_joins_the_lead_in_and_the_closing_text():
     lines = read(doc("usc-t18-s1030"), "s1030/a/1")
-    assert "Whoever—" in lines[0]
-    assert lines[1].startswith("(1)")
+    assert lines[0] == "§ 1030. Fraud and related activity in connection with computers"
+    assert lines[1] == "(a) Whoever—"
+    assert lines[2].startswith("(1)")
     assert lines[-1] == "shall be punished as provided in subsection (c) of this section."
+
+
+def test_read_takes_the_lead_in_of_the_list_the_provision_is_in():
+    lines = read(doc("usc-t5-s3132"), "s3132/a/2/i")
+    assert lines[2].endswith("but does not include—") and "“Senior Executive Service position” means" in lines[2]
+    assert "but does not include—" == read(doc("usc-t5-s3132"), "s3132/a/2/A")[-1]
+
+
+def level_of(body: str):
+    source = etree.fromstring(f'<section xmlns="http://schemas.gpo.gov/xml/uslm"><num value="1">Sec. 1. </num>{body}</section>')
+    return source, from_uslm.convert(source, "/us/pl/99/1")[0]
+
+
+def items(*nums: str) -> str:
+    return "".join(f'<paragraph><num value="{n}">({n})</num><content>item {n};</content></paragraph>' for n in nums)
+
+
+def test_a_new_sentence_begins_a_list_of_its_own():
+    _, art = level_of("<chapeau>The report shall include—</chapeau>" + items("1", "2") +
+                      "<continuation>The Secretary shall also—</continuation>" + items("A", "B"))
+    assert read(art, "s1/1") == ["Sec. 1. The report shall include—", "(1) item 1;"]
+    assert read(art, "s1/B") == ["Sec. 1. The Secretary shall also—", "(B) item B;"]
+
+
+def test_text_inside_a_list_belongs_to_the_provisions_above_it():
+    _, art = level_of("<chapeau>The term includes—</chapeau>" + items("1", "2") +
+                      "<continuation>Paragraph (2) does not apply to a State.</continuation>" + items("3"))
+    assert read(art, "s1/2")[-1] == "Paragraph (2) does not apply to a State."
+    assert read(art, "s1/3") == ["Sec. 1. The term includes—", "(3) item 3;"]
+
+
+def test_parallel_headings_over_lists_become_levels():
+    source, art = level_of("<chapeau><p>National Defense (050):</p><p>Fiscal year 1997:</p></chapeau>" + items("1", "2") +
+                           "<chapeau>Fiscal year 1998:</chapeau>" + items("1", "2"))
+    assert [e.get("id") for e in art.iter() if e.get("id")] == [
+        "s1", "s1:under(fiscal-year-1997)", "s1:under(fiscal-year-1997)/1", "s1:under(fiscal-year-1997)/2",
+        "s1:under(fiscal-year-1998)", "s1:under(fiscal-year-1998)/1", "s1:under(fiscal-year-1998)/2"]
+    assert read(art, "s1:under(fiscal-year-1998)/2") == ["Sec. 1. National Defense (050):", "Fiscal year 1998:", "(2) item 2;"]
+    assert check.check(art) == [] and SCHEMA.validate(etree.fromstring(etree.tostring(art)))
+    back = to_uslm.convert(art)[0]
+    assert [law_ for law_ in (etree.QName(e).localname for e in back) if law_ != "num"] == ["chapeau", "level", "level"]
+
+
+def test_lists_that_go_on_are_not_grouped():
+    _, art = level_of("<chapeau>In 1997:</chapeau>" + items("1") + "<chapeau>In 1998:</chapeau>" + items("2"))
+    assert not list(art.iter(U + "level"))
+
+
+def test_a_heading_is_found_when_one_level_has_it():
+    act = doc("pl-117-328-dE-tIII")
+    assert find(act, "dE/tIII:under(fees-of-jurors-and-commissioners)").startswith("fees of jurors")
+    assert find(act, "dE/tIII:under(salaries-and-expenses)") is None
+    assert len(under(act, "salaries-and-expenses")) == 7
+    lines = read(act, "dE/tIII:under(federal-judicial-center):under(salaries-and-expenses)")
+    assert lines[0] == "TITLE III THE JUDICIARY" and lines[1].lower() == "federal judicial center"
 
 
 def test_contents_nest_as_the_levels_do():

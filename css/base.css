@@ -43,31 +43,33 @@ p, uslm-cross-heading, uslm-long-title, uslm-enacting, uslm-resolving, uslm-numb
   margin: 0 0 .5em;
   padding-left: var(--step);
 }
-/* The number hangs in the step its level is set in by; the first line follows it. */
+/* The number hangs in the step its level is set in by, and the first line follows it. It is a float, so the `p`
+   beside it stays a block: Chromium gives a `p` with `display: inline` no paragraph role. */
 :is(uslm-section, uslm-rule, uslm-level, uslm-subsection, uslm-paragraph, uslm-subparagraph, uslm-clause,
-    uslm-subclause, uslm-item, uslm-subitem, uslm-subsubitem) > uslm-num,
+    uslm-subclause, uslm-item, uslm-subitem, uslm-subsubitem) > uslm-num {
+  float: left;
+  margin: 0 .3em 0 calc(-1 * var(--step));
+}
+:is(uslm-subsection, uslm-paragraph, uslm-subparagraph, uslm-clause,
+    uslm-subclause, uslm-item, uslm-subitem, uslm-subsubitem) { clear: left; }
+/* A heading on the line of its number runs in before the text. */
 :is(uslm-subsection, uslm-paragraph, uslm-subparagraph, uslm-clause,
     uslm-subclause, uslm-item, uslm-subitem, uslm-subsubitem) > :is(h2, h3, h4, h5, h6) {
   display: inline;
   margin: 0 .3em 0 calc(-1 * var(--step));
 }
-:is(uslm-section, uslm-rule, uslm-level, uslm-subsection, uslm-paragraph, uslm-subparagraph, uslm-clause,
-    uslm-subclause, uslm-item, uslm-subitem, uslm-subsubitem) > uslm-num + p,
 :is(uslm-subsection, uslm-paragraph, uslm-subparagraph, uslm-clause,
-    uslm-subclause, uslm-item, uslm-subitem, uslm-subsubitem) > :is(h2, h3, h4, h5, h6) + p {
-  display: inline;
-}
-/* An inline first line needs the blocks after it to keep their distance. */
-:is(uslm-section, uslm-rule, uslm-level, uslm-subsection, uslm-paragraph, uslm-subparagraph, uslm-clause,
-    uslm-subclause, uslm-item, uslm-subitem, uslm-subsubitem) > p + :is(uslm-section, uslm-rule, uslm-level, uslm-subsection, uslm-paragraph, uslm-subparagraph, uslm-clause,
+    uslm-subclause, uslm-item, uslm-subitem, uslm-subsubitem) > :is(h2, h3, h4, h5, h6) + p { display: inline; }
+:is(uslm-subsection, uslm-paragraph, uslm-subparagraph, uslm-clause,
+    uslm-subclause, uslm-item, uslm-subitem, uslm-subsubitem) > p + :is(uslm-subsection, uslm-paragraph, uslm-subparagraph, uslm-clause,
     uslm-subclause, uslm-item, uslm-subitem, uslm-subsubitem) { margin-top: .5em; }
 
-/* (a)(1): a level that opens with another level gives it its own line. */
+/* (a)(1): a level that opens with another level begins on its line. */
 :is(uslm-section, uslm-rule, uslm-level, uslm-subsection, uslm-paragraph, uslm-subparagraph, uslm-clause,
-    uslm-subclause, uslm-item, uslm-subitem, uslm-subsubitem) > uslm-num:first-child + :is(uslm-section, uslm-rule, uslm-level, uslm-subsection, uslm-paragraph, uslm-subparagraph, uslm-clause,
-    uslm-subclause, uslm-item, uslm-subitem, uslm-subsubitem) { display: inline; padding-left: 0; }
+    uslm-subclause, uslm-item, uslm-subitem, uslm-subsubitem) > uslm-num:first-child + :is(uslm-subsection, uslm-paragraph, uslm-subparagraph, uslm-clause,
+    uslm-subclause, uslm-item, uslm-subitem, uslm-subsubitem) { clear: none; padding-left: 0; }
 :is(uslm-section, uslm-rule, uslm-level, uslm-subsection, uslm-paragraph, uslm-subparagraph, uslm-clause,
-    uslm-subclause, uslm-item, uslm-subitem, uslm-subsubitem) > uslm-num:first-child + :is(uslm-section, uslm-rule, uslm-level, uslm-subsection, uslm-paragraph, uslm-subparagraph, uslm-clause,
+    uslm-subclause, uslm-item, uslm-subitem, uslm-subsubitem) > uslm-num:first-child + :is(uslm-subsection, uslm-paragraph, uslm-subparagraph, uslm-clause,
     uslm-subclause, uslm-item, uslm-subitem, uslm-subsubitem) > uslm-num { margin-left: 0; }
 
 uslm-cross-heading, uslm-appropriation > :is(h2, h3, h4, h5, h6) { text-align: center; font-variant-caps: small-caps; }
