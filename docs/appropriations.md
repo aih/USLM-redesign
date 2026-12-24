@@ -61,7 +61,7 @@ A path can leave out the headings between: `dE/tIII:under(fees-of-jurors-and-com
 
 ## Budget resolutions
 
-A concurrent resolution on the budget gives figures by function and by fiscal year. The volumes have four markups for the same text:
+A concurrent resolution on the budget gives figures by function and by fiscal year. The volumes have three markups for the same text:
 
 | Resolution | Markup of “Fiscal year 1998:” and its like |
 |---|---|
